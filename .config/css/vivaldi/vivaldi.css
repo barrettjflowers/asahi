@@ -110,24 +110,28 @@ button[title="Reader View"] {
 
 
 
-/* Ctrl+L: centre address bar + dropdown, keep inside small windows */
-.UrlBar-AddressField:focus-within:has(.OmniDropdown) {
+/* Ctrl+L: centre address bar + dropdown, keep inside small windows.
+   Applies from focus (not only once the dropdown opens) so the bar keeps
+   one width; centred with margin auto, not translateX, so Vivaldi's
+   scaleY open animation does not slide it sideways. */
+.UrlBar-AddressField:focus-within {
     position: fixed !important;
     top: auto !important;
-    left: 50% !important;
-    right: auto !important;
+    left: 0 !important;
+    right: 0 !important;
     bottom: 12px !important;
-    margin: 0 !important;
-    transform: translateX(-50%) !important;
+    margin: 0 auto !important;
+    transform: none !important;
     width: min(700px, calc(100vw - 24px)) !important;
     max-width: calc(100vw - 24px) !important;
     z-index: 1000 !important;
 }
+/* -1px spans the address field's 1px (transparent) border, as Vivaldi's default does */
 .OmniDropdown {
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    max-width: calc(100vw - 24px) !important;
+    left: -1px !important;
+    right: -1px !important;
+    width: auto !important;
+    max-width: none !important;
     max-height: calc(100vh - 80px) !important;
     overflow-y: auto !important;
     box-sizing: border-box !important;
