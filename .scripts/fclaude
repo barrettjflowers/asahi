@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""fclaude: fzf picker over every saved Claude Code session, all projects.
+
+Enter opens the chosen session in a new kitty window, in the folder it was
+started from: running background sessions with `claude attach`, everything
+else with `claude --resume`. A shell stays open there after Claude exits.
+
+  fclaude [query]        pick and open
+  fclaude --preview F    fzf preview for transcript F (internal)
+"""
+import glob
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+PROJECTS = os.path.join(HOME, ".claude/projects")
+SESSIONS = os.path.join(HOME, ".claude/sessions")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", HOME + "/.cache"), "fclaude.json")
+SEP = "\x1f"
+DIM, BOLD, RESET = "\033[2m", "\033[1m", "\033[0m"
+
+
+def prompt_text(rec):
+    """Text the user typed in a user record, or None for tool results and meta."""
+    if rec.get("type") != "user" or rec.get("isMeta") or rec.get("isSidechain"):
+        return None
+    content = (rec.get("message") or {}).get("content")
+    if isinstance(content, list):
+        content = " ".join(b.get("text", "") for b in content
+                           if isinstance(b, dict) and b.get("type") == "text")
+    if not isinstance(content, str):
+        return None
+    content = content.strip()
+    if not content or content.startswith("<"):
+        return None
+    return content
+
+
+def scan(path):
+    """Pull title, start folder, branch, prompt count from one transcript."""
+    info = {"cwd": None, "branch": "", "title": "", "ai": "", "name": "",
+            "first": "", "last": "", "prompts": 0, "continued": None}
+    with open(path, "rb") as fh:
+        for raw in fh:
+            head = raw[:40]
+            if head.startswith(b'{"type":"ai-title"'):
+                info["ai"] = json.loads(raw).get("aiTitle", "")
+            elif head.startswith(b'{"type":"agent-name"'):
+                info["name"] = json.loads(raw).get("agentName", "")
+            elif head.startswith(b'{"type":"last-prompt"'):
+                info["last"] = json.loads(raw).get("lastPrompt", "")
+            elif head.startswith(b'{"type":"continued-in"'):
+                info["continued"] = json.loads(raw).get("continuedInSessionId")
+            elif b'"type":"user"' in raw:
+                try:
+                    rec = json.loads(raw)
+                except ValueError:
+                    continue
+                if info["cwd"] is None and rec.get("cwd"):
+                    info["cwd"] = rec["cwd"]
+                    info["branch"] = rec.get("gitBranch") or ""
+                text = prompt_text(rec)
+                if text:
+                    info["prompts"] += 1
+                    info["first"] = info["first"] or text
+    info["title"] = info["name"] or info["ai"] or info["first"] or info["last"]
+    return info
+
+
+def load_all():
+    try:
+        with open(CACHE) as fh:
+            cache = json.load(fh)
+    except (OSError, ValueError):
+        cache = {}
+    fresh, rows = {}, []
+    for path in glob.glob(os.path.join(PROJECTS, "*", "*.jsonl")):
+        try:
+            st = os.stat(path)
+        except OSError:
+            continue
+        key = f"{st.st_mtime_ns}:{st.st_size}"
+        hit = cache.get(path)
+        info = hit["info"] if hit and hit["key"] == key else scan(path)
+        fresh[path] = {"key": key, "info": info}
+        rows.append((st.st_mtime, path, info))
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    tmp = CACHE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(fresh, fh)
+    os.replace(tmp, CACHE)
+    return rows
+
+
+def live_sessions():
+    """sessionId -> registry entry, for Claude processes still running."""
+    live = {}
+    for path in glob.glob(os.path.join(SESSIONS, "*.json")):
+        try:
+            with open(path) as fh:
+                entry = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        pid, sid = entry.get("pid"), entry.get("sessionId")
+        if pid and sid and os.path.exists(f"/proc/{pid}"):
+            live[sid] = entry
+    return live
+
+
+def ago(ts):
+    s = int(time.time() - ts)
+    for unit, n in (("d", 86400), ("h", 3600), ("m", 60)):
+        if s >= n:
+            return f"{s // n}{unit}"
+    return "now"
+
+
+def short(path):
+    return "~" + path[len(HOME):] if path and path.startswith(HOME) else (path or "?")
+
+
+def one_line(text, width):
+    text = " ".join(text.split())
+    return text if len(text) <= width else text[: width - 1] + "…"
+
+
+def build_lines():
+    rows = load_all()
+    live = live_sessions()
+    have = {os.path.basename(p)[:-6] for _, p, _ in rows}
+    lines = []
+    for mtime, path, info in sorted(rows, key=lambda r: r[0], reverse=True):
+        sid = os.path.basename(path)[:-6]
+        # A session continued in another file is superseded by that file.
+        if info.get("continued") in have:
+            continue
+        if not info["title"] and info["prompts"] == 0:
+            continue
+        entry = live.get(sid)
+        mark = "●" if entry else " "
+        state = f"  [{entry.get('kind', '')} {entry.get('status', '')}]" if entry else ""
+        cwd = info["cwd"] or ""
+        project = "~" if cwd.rstrip("/") == HOME else (os.path.basename(cwd.rstrip("/")) or "?")
+        shown = f"{mark} {ago(mtime):>4}  {one_line(project, 14):<14}  {one_line(info['title'], 70)}{state}"
+        kind = entry.get("kind", "") if entry else ""
+        lines.append(SEP.join([path, sid, cwd, kind, shown]))
+    return lines
+
+
+def preview(path):
+    info = scan(path)
+    sid = os.path.basename(path)[:-6]
+    entry = live_sessions().get(sid)
+    st = os.stat(path)
+    print(f"{BOLD}{info['title'] or '(untitled)'}{RESET}")
+    print(f"{DIM}folder {RESET}{short(info['cwd'])}"
+          + (f"  {DIM}branch{RESET} {info['branch']}" if info["branch"] else ""))
+    print(f"{DIM}last   {RESET}{time.strftime('%a %b %d %H:%M', time.localtime(st.st_mtime))}"
+          f"  {DIM}prompts{RESET} {info['prompts']}  {DIM}id{RESET} {sid[:8]}")
+    if entry:
+        print(f"running: {entry.get('kind')} {entry.get('status', '')} (pid {entry.get('pid')})")
+    print()
+    prompts = []
+    with open(path, "rb") as fh:
+        for raw in fh:
+            if b'"type":"user"' not in raw:
+                continue
+            try:
+                text = prompt_text(json.loads(raw))
+            except ValueError:
+                continue
+            if text:
+                prompts.append(text)
+    for text in prompts[-8:]:
+        print(f"{BOLD}›{RESET} {one_line(text, 400)}\n")
+
+
+def open_session(sid, cwd, kind):
+    folder = cwd if cwd and os.path.isdir(cwd) else HOME
+    if kind == "bg":
+        cmd = f"claude attach {shlex.quote(sid[:8])}"
+    else:
+        cmd = f"claude --resume {shlex.quote(sid)}"
+    if folder != cwd:
+        print(f"fclaude: {short(cwd)} no longer exists; opening in ~ (resume may not find it)",
+              file=sys.stderr)
+    subprocess.Popen(
+        ["kitty", "--directory", folder, "zsh", "-ic", f"{cmd}; exec zsh"],
+        start_new_session=True,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--preview":
+        preview(sys.argv[2])
+        return
+    query = " ".join(sys.argv[1:])
+    me = shlex.quote(os.path.realpath(__file__))
+    fzf = subprocess.run(
+        ["fzf", "--no-sort", "--delimiter", SEP, "--with-nth", "5",
+         "--height", "20", "--color=bw", "--bind", "tab:accept",
+         "--query", query, "--header", "● running   ? preview",
+         "--preview", f"python3 -I {me} --preview {{1}}",
+         "--preview-window", "right,60%,wrap,hidden", "--bind", "?:toggle-preview"],
+        input="\n".join(build_lines()), capture_output=False,
+        stdout=subprocess.PIPE, text=True,
+    )
+    choice = fzf.stdout.strip()
+    if fzf.returncode != 0 or not choice:
+        return
+    path, sid, cwd, kind, _ = choice.split(SEP, 4)
+    open_session(sid, cwd, kind)
+
+
+if __name__ == "__main__":
+    main()
