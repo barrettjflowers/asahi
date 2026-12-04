@@ -13,6 +13,23 @@
 !/.claude/
 !/.claude/CLAUDE.md
 !/.claude/keybindings.json
+!/.claude/mods/
+!/.claude/mods/quiet-footer/
+!/.claude/mods/quiet-footer/.claude-plugin/
+!/.claude/mods/quiet-footer/.claude-plugin/plugin.json
+!/.claude/mods/quiet-footer/hooks/
+!/.claude/mods/quiet-footer/hooks/hooks.json
+!/.claude/mods/quiet-footer/hooks/register.tsx
+!/.claude/mods/quiet-footer/tests/
+!/.claude/mods/quiet-footer/tests/quiet.test.tsx
+!/.claude/mods/quiet-footer/tsconfig.json
+!/.claude/mods/speak/
+!/.claude/mods/speak/.claude-plugin/
+!/.claude/mods/speak/.claude-plugin/plugin.json
+!/.claude/mods/speak/hooks/
+!/.claude/mods/speak/hooks/hooks.json
+!/.claude/mods/speak/hooks/register.ts
+!/.claude/mods/speak/tsconfig.json
 
 # .config
 !/.config/

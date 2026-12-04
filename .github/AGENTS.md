@@ -45,3 +45,8 @@
 - Never print, summarize, or casually modify credential material under `~/.config/rclone`, `~/.config/sunshine/credentials`, `~/.config/pulse/cookie`, Go telemetry tokens, OBS service settings, or OBS WebSocket settings.
 - Treat browser profiles, crash reports, recent-file histories, Aseprite sessions/logs, Audacity registries, `~/.config/dconf/user`, Go telemetry state, OBS logs/profiler data, and Neovim's pack lock as application-owned unless the task explicitly targets them.
 - `~/.config/vivaldi-snapshot` is ignored local state and should remain untracked.
+
+## Claude Code mods
+
+- `~/.claude/mods/<name>` holds personal Claude Code mods (hooks modules). Every session loads them through `CLAUDE_CODE_PLUGIN_DIRS` (colon-separated) in the `env` block of the untracked `~/.claude/settings.json`; a new mod needs its folder added there. Each mod's `.claude-plugin/types/` is written by Claude Code on load and stays untracked.
+- `speak` reads replies aloud through `~/.config/hypr/scripts/voice-agent.sh` (`/speak` toggles it) and puts its label at the end of the hint line under the prompt. `quiet-footer` drops `-- INSERT --`, the mode-cycle key hint and the `← N agent` hint from that line; the permission-mode label cannot be hidden, since Claude Code redraws it in front of any rewritten line. Check a mod with `claude plugin validate <folder>` and `claude plugin test <folder>`.

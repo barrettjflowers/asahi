@@ -1,0 +1,1 @@
+{ "name": "speak", "version": "0.1.0", "description": "/speak toggles reading Claude's replies aloud through voice-agent.sh (local Kokoro TTS, Emma/Heart blend -> mpv)" }
