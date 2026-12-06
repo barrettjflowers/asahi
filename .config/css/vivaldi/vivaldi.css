@@ -136,3 +136,11 @@ button[title="Reader View"] {
     overflow-y: auto !important;
     box-sizing: border-box !important;
 }
+
+/* collapse bottom footer strip; Ctrl+L field is position:fixed so it escapes */
+#footer {
+    height: 0 !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+}
