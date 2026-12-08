@@ -98,6 +98,7 @@ hl.bind("ALT + j",              hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + k",              hl.dsp.focus({ direction = "up" }))
 hl.bind("ALT + o",              hl.dsp.window.float({ action = "toggle" }))
 hl.bind("ALT + i",              hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind("ALT + u",              hl.dsp.layout("togglesplit")) -- flip split: side-by-side <-> stacked (dwindle)
 
 hl.bind("ALT + SHIFT + H",      hl.dsp.window.resize({ x = -60, y = 0, relative = true }))
 hl.bind("ALT + SHIFT + L",      hl.dsp.window.resize({ x = 60,  y = 0, relative = true }))
