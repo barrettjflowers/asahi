@@ -53,6 +53,15 @@
   2. `ls /etc/sysconfig/update-m1n1.rpmnew /etc/default/grub.rpmnew` for new upstream defaults to merge by hand.
   3. If a kernel was updated, warn that the first reboot is where a pinned U-Boot could fail to read newer DTBs. Recovery: macOS, mount the ESP, copy `m1n1/boot.bin.old` (previous kernel's DTBs) over `m1n1/boot.bin`.
 
+## Hardware video decode (AVD)
+
+- The Apple Video Decoder (`apple_avd`, `/dev/video2`) decodes H.264, HEVC and VP9. Fedora's `avd-fw` package (copr `@asahi/kernel`, 0.2) is built with `-Dvideo-codecs=all_free`, which leaves out H.264 and HEVC (the firmware's config block at the end of the file reads `AVDc` + codec bits; `0x0c` = VP9 + AV1, `0x0f` = all).
+- `/usr/lib/firmware/updates/apple/avd-fw-*.bin` (found before the packaged files) are built from `~/.local/src/avd-fw`: the v0.2 tarball with Fedora's three patches (`git apply`; `patch` is not installed), `meson setup build --cross-file arm-none-eabi-gcc.ini -Dvideo-codecs=all`. Built 2026-12-13. Without a reboot, the driver reloads firmware via `unbind`/`bind` of `269070000.video-codec` in `/sys/bus/platform/drivers/avd/`.
+- VA-API: `/usr/lib64/dri/asahi_drv_video.so` from `~/.local/src/asahi-va-driver` (`AsahiLinux/asahi-va-driver`, commit `60e1558`, 2026-11-14), installed with `meson install`; not packaged. Needs `libva-devel`. libva picks it without `LIBVA_DRIVER_NAME` (the GPU's DRM driver is named `asahi`). Check with `vainfo --display drm`. mpv: `--hwdec=vaapi` (or `vaapi-copy` with `--vo=null`); ffmpeg: `-hwaccel vaapi`. Output is bit-identical to software decode; ~6x realtime at 2560x1664@60 using ~20 % of one core.
+- Vivaldi uses it (`VaapiVideoDecoder` in `vivaldi://media-internals`; profiles under "Video Acceleration Information" in `vivaldi://gpu`). M2's AVD has no AV1, and YouTube prefers AV1, so the enhanced-h264ify extension blocks AV1 only (VP9 stays allowed).
+- Both build dirs were moved from a temp dir: rebuild with `meson setup --wipe build` first.
+- **On updates:** if `avd-fw` or the kernel's `apple_avd` changes, the override in `firmware/updates` may be too old for the new driver (`dmesg | grep avd`); rebuild from the new `avd-fw` source RPM (`dnf download --source avd-fw`) with `-Dvideo-codecs=all`. To go back to the package: delete the files in `firmware/updates/apple/`.
+
 ## Sensitive and application-owned state
 
 - Never print, summarize, or casually modify credential material under `~/.config/rclone`, `~/.config/sunshine/credentials`, `~/.config/pulse/cookie`, Go telemetry tokens, OBS service settings, or OBS WebSocket settings.
