@@ -29,12 +29,22 @@ if (( (BG_R * 299 + BG_G * 587 + BG_B * 114) / 1000 > 127 )); then
     SURFACE_R=$(( BG_R - BG_R / 10 ))
     SURFACE_G=$(( BG_G - BG_G / 10 ))
     SURFACE_B=$(( BG_B - BG_B / 10 ))
+    SURFACE2_R=$(( BG_R - BG_R * 15 / 100 ))
+    SURFACE2_G=$(( BG_G - BG_G * 15 / 100 ))
+    SURFACE2_B=$(( BG_B - BG_B * 15 / 100 ))
+    CLAUDE_BASE="light-ansi"
 else
     SURFACE_R=$(( BG_R + (255 - BG_R) / 10 ))
     SURFACE_G=$(( BG_G + (255 - BG_G) / 10 ))
     SURFACE_B=$(( BG_B + (255 - BG_B) / 10 ))
+    SURFACE2_R=$(( BG_R + (255 - BG_R) * 15 / 100 ))
+    SURFACE2_G=$(( BG_G + (255 - BG_G) * 15 / 100 ))
+    SURFACE2_B=$(( BG_B + (255 - BG_B) * 15 / 100 ))
+    CLAUDE_BASE="dark-ansi"
 fi
 SURFACE=$(printf '%02x%02x%02x' $SURFACE_R $SURFACE_G $SURFACE_B)
+# SURFACE2: the same, 15% (Claude Code hover/selection, one step past SURFACE)
+SURFACE2=$(printf '%02x%02x%02x' $SURFACE2_R $SURFACE2_G $SURFACE2_B)
 
 cat > "$DIR/colors.css" << EOF
 @define-color background rgba($BG_R, $BG_G, $BG_B, 1.0);
@@ -79,7 +89,7 @@ return {
 }
 EOF
 
-# tmux: @vars and status/message styles for ~/.tmux.conf
+# tmux: @vars and status/message/copy-mode styles for ~/.tmux.conf
 cat > "$DIR/tmux-colors.conf" << EOF
 # Auto-generated from colors.sh
 set -g @background "#$BACKGROUND"
@@ -91,6 +101,10 @@ set -g @surface "#$SURFACE"
 set -g status-style "fg=#$TEXT,bg=default"
 set -g message-style "fg=#$TEXT,bg=#$SURFACE,bold"
 set -g message-command-style "fg=#$TEXT,bg=#$SURFACE,bold"
+set -g mode-style "fg=#$TEXT,bg=#$SURFACE"
+set -g copy-mode-match-style "fg=#$TEXT,bg=#$INACTIVE"
+set -g copy-mode-current-match-style "fg=#$BACKGROUND,bg=#$ACCENT,bold"
+set -g copy-mode-mark-style "fg=#$BACKGROUND,bg=#$URGENT"
 EOF
 
 # Waybar calendar tooltip: Pango markup can't read @define-color, so write SURFACE in directly
@@ -262,9 +276,25 @@ cat > ~/.config/swaync/config.json << JSONEOF
 }
 JSONEOF
 
+# Claude Code theme (selected in ~/.claude/settings.json as "custom:ansi-bright"):
+# past prompts on SURFACE, hover/mouse selection on SURFACE2, prompt border hidden
+mkdir -p ~/.claude/themes
+cat > ~/.claude/themes/ansi-bright.json << JSONEOF
+{
+  "name": "ansi-bright",
+  "base": "$CLAUDE_BASE",
+  "overrides": {
+    "userMessageBackground": "#$SURFACE",
+    "userMessageBackgroundHover": "#$SURFACE2",
+    "selectionBg": "#$SURFACE2",
+    "promptBorder": "#$BACKGROUND"
+  }
+}
+JSONEOF
+
 # Vivaldi new tab page (about:blank can't be themed): solid BACKGROUND page
 cat > ~/.config/css/newtab.html << HTMLEOF
 <!doctype html><meta charset="utf-8"><title>New Tab</title><style>html,body{margin:0;height:100%;background:#$BACKGROUND}</style>
 HTMLEOF
 
-echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html"
+echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json"
