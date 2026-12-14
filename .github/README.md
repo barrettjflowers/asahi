@@ -1,6 +1,6 @@
-# Asahi Config
+# Asahi dotfiles
 
-Dotfiles for my **M2 MacBook Air** running **Fedora Asahi Remix** + [Hyprland](https://hyprland.org/).
+Fedora Asahi Remix + Hyprland
 
 <p>
   <img src="screenshots/fastfetch.png" width="49%" />
@@ -13,14 +13,14 @@ Dotfiles for my **M2 MacBook Air** running **Fedora Asahi Remix** + [Hyprland](h
 | --- | --- |
 | `asahi` | Snapshots of crontab, GRUB, fstab, packages |
 | `colors` | Palette source; `colors.sh` generates every theme file |
-| `css` | Injected CSS for the browser and Vivaldi |
+| `css` | Injected CSS |
 | `hypr` | Hyprland (`hyprland.lua`), lock screen, wallpaper, scripts |
-| `kitty` | Terminal, Belafonte Day |
-| `nvim` | Neovim with `vim.pack`, no plugin manager |
+| `kitty` | Terminal |
+| `nvim` | Neovim |
 | `rofi` | Launcher |
 | `sunshine` | Moonlight streaming host |
-| `swaync` | Notifications (generated) |
-| `waybar` | Status bar, split around the notch |
+| `swaync` | Notifications |
+| `waybar` | Status bar |
 
 ## Changing colors
 
