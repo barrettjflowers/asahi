@@ -15,5 +15,5 @@ mpv --no-audio \
     --ontop \
     --title="camera-overlay" \
     --geometry=620x349 \
-    av://v4l2:/dev/video0 &
+    av://v4l2:/dev/v4l/by-path/platform-22a000000.isp-video-index0 &
 echo $! > "$PIDFILE"
