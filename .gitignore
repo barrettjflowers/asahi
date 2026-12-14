@@ -5,7 +5,6 @@
 # root dotfiles
 !/.bashrc
 !/.gitignore
-!/.gtkrc-2.0
 !/.tmux.conf
 !/.zshrc
 
@@ -34,7 +33,6 @@
 # .config
 !/.config/
 !/.config/gtkrc
-!/.config/.gtkrc-2.0
 !/.config/gtkrc-2.0
 !/.config/kdeglobals
 !/.config/powermanagementprofilesrc
@@ -216,7 +214,6 @@
 !/.github/
 !/.github/AGENTS.md
 !/.github/README.md
-!/.github/m1n1-direct.md
 !/.github/screenshots/
 !/.github/screenshots/fastfetch.png
 
@@ -226,4 +223,3 @@
 !/.scripts/rofi-dict.sh
 !/.scripts/rofi-unicode.sh
 !/.scripts/fclaude
-!/.scripts/m1n1-direct.py

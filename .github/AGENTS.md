@@ -35,8 +35,8 @@
 
 ## Systemd configuration
 
-- User units and enablement links are under `~/.config/systemd/user`. Five units (`ollama`, `plasma-kscreenlocker`, `plasma-kwin`, `rclone-obsidian`, `xdg-desktop-portal`) and two enablement links (`default.target.wants/ollama.service`, `graphical-session.target.wants/swaync.service`) are tracked intentionally. They predate the allowlist and have no `!/` line in `.gitignore`, but git keeps tracking them anyway. Any other unit or link in that directory stays untracked unless the user asks to track it.
-- Enablement symlinks under `*target.wants` may target local units, `/usr/lib/systemd/user`, or `/dev/null`; preserve symlinks when editing or copying.
+- User units and enablement links are under `~/.config/systemd/user`. Five units (`ollama`, `plasma-kscreenlocker`, `plasma-kwin`, `rclone-obsidian`, `xdg-desktop-portal`) are tracked intentionally. They predate the allowlist and have no `!/` line in `.gitignore`, but git keeps tracking them anyway. Enablement links (`*.target.wants/`) are not tracked; any other unit or link in that directory stays untracked unless the user asks to track it.
+- Enablement symlinks under `*target.wants` (local, untracked) may target local units, `/usr/lib/systemd/user`, or `/dev/null`; preserve symlinks when editing or copying.
 - Sunshine is the only remote desktop service; WayVNC and noVNC were removed. Remote desktop units can expose network services. Do not change bind addresses, startup behavior, or enablement without explicit approval.
 - After user-unit changes, verify with `systemd-analyze --user verify <unit>` where applicable, then run `systemctl --user daemon-reload` only when applying the change is intended.
 
@@ -49,7 +49,6 @@
   1. `rpm -q uboot-images-armv8`. If newer than `2026.07-101.fc44`, Asahi changed U-Boot; tell the user and offer a rebuild: `git -C ~/.local/src/u-boot pull`, reapply the `mac.env` edit, `make apple_m1_defconfig`, reapply the config changes above with `scripts/config`, `make olddefconfig && make -j$(nproc)`, then (user, sudo) `install -m644 ~/.local/src/u-boot/u-boot-nodtb.bin /usr/local/share/uboot/apple_m1/u-boot-nodtb.bin && update-m1n1`. Then update the commit and version recorded here.
   2. `ls /etc/sysconfig/update-m1n1.rpmnew /etc/default/grub.rpmnew` for new upstream defaults to merge by hand.
   3. If a kernel was updated, warn that the first reboot is where a pinned U-Boot could fail to read newer DTBs. Recovery: macOS, mount the ESP, copy `m1n1/boot.bin.old` (previous kernel's DTBs) over `m1n1/boot.bin`.
-- Direct boot (m1n1 → Linux, no U-Boot/GRUB) was tried and reverted on 2026-12-13: about 1 s faster (24 s vs 25 s) but no boot menu. `.github/m1n1-direct.md` and `~/.scripts/m1n1-direct.py` document it; it is not active. `/boot/efi/m1n1/boot.bin.uboot` is a leftover copy of the old noisy U-Boot image from that test.
 
 ## Sensitive and application-owned state
 
