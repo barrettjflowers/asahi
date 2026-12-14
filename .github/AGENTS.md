@@ -29,14 +29,14 @@
 - `~/.config/asahi` stores host snapshots refreshed by the user's crontab every 15 minutes.
 - `crontab` mirrors `crontab -l`; `grub` mirrors `/etc/default/grub`; `fstab` mirrors `/etc/fstab`.
 - `cajita_crontab` mirrors `crontab -l` of the `debian` user on the remote host `cajita` (pulled over SSH with `BatchMode`; written via a `.tmp` file so a failed connection keeps the previous copy). Cajita's root crontab is empty and its `/etc/crontab`/`cron.d` are stock Debian, so they are not mirrored.
-- `systemd` lists enabled system unit files. `packages` is a sorted inventory of installed RPM package names, versions, releases, and architectures.
+- `packages` is a sorted inventory of installed RPM package names, versions, releases, and architectures.
 - Snapshot files describe current state; they are not restoration scripts and should not be edited directly.
 - To change snapshot jobs, edit `~/.config/asahi/crontab` and immediately install it with `crontab ~/.config/asahi/crontab`; otherwise the next snapshot may overwrite the edit.
 
 ## Systemd configuration
 
-- User units and enablement links are under `~/.config/systemd/user`. Five units (`ollama`, `plasma-kscreenlocker`, `plasma-kwin`, `rclone-obsidian`, `xdg-desktop-portal`) are tracked intentionally. They predate the allowlist and have no `!/` line in `.gitignore`, but git keeps tracking them anyway. Enablement links (`*.target.wants/`) are not tracked; any other unit or link in that directory stays untracked unless the user asks to track it.
-- Enablement symlinks under `*target.wants` (local, untracked) may target local units, `/usr/lib/systemd/user`, or `/dev/null`; preserve symlinks when editing or copying.
+- User units and enablement links are under `~/.config/systemd/user`. None are tracked: the directory stays local and untracked unless the user asks to track a file.
+- Enablement symlinks under `*target.wants` may target local units, `/usr/lib/systemd/user`, or `/dev/null`; preserve symlinks when editing or copying.
 - Sunshine is the only remote desktop service; WayVNC and noVNC were removed. Remote desktop units can expose network services. Do not change bind addresses, startup behavior, or enablement without explicit approval.
 - After user-unit changes, verify with `systemd-analyze --user verify <unit>` where applicable, then run `systemctl --user daemon-reload` only when applying the change is intended.
 

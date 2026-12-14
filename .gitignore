@@ -43,7 +43,6 @@
 !/.config/asahi/fstab
 !/.config/asahi/grub
 !/.config/asahi/packages
-!/.config/asahi/systemd
 !/.config/asahi/cajita_crontab
 
 # .config/btop
@@ -70,10 +69,6 @@
 !/.config/fastfetch/
 !/.config/fastfetch/config.jsonc
 !/.config/fastfetch/config.jsonc.bak
-
-# .config/fontconfig
-!/.config/fontconfig/
-!/.config/fontconfig/fonts.conf
 
 # .config/gtk-3.0
 !/.config/gtk-3.0/
@@ -201,10 +196,6 @@
 !/.config/waybar/themes/zen/
 !/.config/waybar/themes/zen/config-zen
 !/.config/waybar/themes/zen/style-zen.css
-
-# .config/xsettingsd
-!/.config/xsettingsd/
-!/.config/xsettingsd/xsettingsd.conf
 
 # .config/yazi
 !/.config/yazi/
