@@ -89,4 +89,4 @@ sudo update-m1n1     # rebuilds the stock m1n1 + DTBs + U-Boot boot.bin
 | Setup | Power-on to login |
 |---|---|
 | U-Boot + GRUB (7.3.4) | ~25 s |
-| Direct | pending |
+| Direct (7.3.4) | ~24 s (about 1 s faster) |
