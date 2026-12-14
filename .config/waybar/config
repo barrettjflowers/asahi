@@ -12,7 +12,7 @@
         "margin-bottom": -3,
         "margin-left": 3,
         "margin-right": 640,
-        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "hyprland/workspaces", "hyprland/window", "custom/disk", "custom/recording"],
+        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "battery", "hyprland/workspaces", "hyprland/window", "custom/disk", "custom/recording"],
 
         "hyprland/window": {
             "format": "{class}",
@@ -30,7 +30,7 @@
             }
         },
         "custom/power": {
-            "format": "󰐥 Power",
+            "format": "󰐥",
             "tooltip-format": "systemctl poweroff",
             "on-click": "systemctl poweroff"
         },
@@ -40,6 +40,28 @@
             "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
             "tooltip-format": "{desc}",
             "on-click": "~/.config/waybar/scripts/audio-toggle.sh"
+        },
+        "battery": {
+            "interval":30,
+            "states": {
+                "good": 95,
+                "warning": 30,
+                "critical": 15
+            },
+            "format": "{icon} {capacity}%",
+            "format-charging": " {capacity}%",
+            "format-plugged": "  {capacity}%",
+            "format-warning": "{icon} {capacity}%",
+            "format-critical": "{icon} {capacity}%",
+            "format-alt": "{icon} {time}",
+            "format-icons": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
         },
         "custom/backlight": {
             "exec": "~/.config/waybar/scripts/kbd-backlight.sh",
@@ -107,7 +129,7 @@
         "margin-bottom": -3,
         "margin-left": 640,
         "margin-right": 3,
-        "modules-left": ["group/metrics", "battery", "network", "clock"],
+        "modules-left": ["group/metrics", "network", "clock"],
 
         // one shared background; a group's children have no bar spacing between them
         "group/metrics": {
@@ -135,28 +157,6 @@
             "tooltip-format-wifi": "{essid} ({signalStrength}%) ",
             "tooltip-format-ethernet": "{ifname} 🖧 ",
             "on-click": "kitty nmtui"
-        },
-        "battery": {
-            "interval":30,
-            "states": {
-                "good": 95,
-                "warning": 30,
-                "critical": 15
-            },
-            "format": "{icon} {capacity}%",
-            "format-charging": " {capacity}%",
-            "format-plugged": "  {capacity}%",
-            "format-warning": "{icon} {capacity}%",
-            "format-critical": "{icon} {capacity}%",
-            "format-alt": "{icon} {time}",
-            "format-icons": [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-            ],
         },
         "cpu": {
             "format": " {usage}%",

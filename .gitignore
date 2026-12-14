@@ -52,6 +52,7 @@
 !/.config/colors/colors.sh
 !/.config/colors/hyprland-colors.conf
 !/.config/colors/hyprland-colors.lua
+!/.config/colors/tmux-colors.conf
 
 # .config/css
 !/.config/css/
