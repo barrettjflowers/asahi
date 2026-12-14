@@ -34,7 +34,6 @@
 !/.config/
 !/.config/gtkrc
 !/.config/gtkrc-2.0
-!/.config/kdeglobals
 !/.config/powermanagementprofilesrc
 
 # .config/asahi
@@ -70,45 +69,6 @@
 !/.config/fastfetch/config.jsonc
 !/.config/fastfetch/config.jsonc.bak
 
-# .config/gtk-3.0
-!/.config/gtk-3.0/
-!/.config/gtk-3.0/assets/
-!/.config/gtk-3.0/assets/close-active.svg
-!/.config/gtk-3.0/assets/close-backdrop-active.svg
-!/.config/gtk-3.0/assets/close-backdrop-hover.svg
-!/.config/gtk-3.0/assets/close-backdrop-normal.svg
-!/.config/gtk-3.0/assets/close-hover.svg
-!/.config/gtk-3.0/assets/close-normal.svg
-!/.config/gtk-3.0/assets/maximize-active.svg
-!/.config/gtk-3.0/assets/maximize-backdrop-active.svg
-!/.config/gtk-3.0/assets/maximize-backdrop-hover.svg
-!/.config/gtk-3.0/assets/maximize-backdrop-normal.svg
-!/.config/gtk-3.0/assets/maximized-active.svg
-!/.config/gtk-3.0/assets/maximized-backdrop-active.svg
-!/.config/gtk-3.0/assets/maximized-backdrop-hover.svg
-!/.config/gtk-3.0/assets/maximized-backdrop-normal.svg
-!/.config/gtk-3.0/assets/maximized-hover.svg
-!/.config/gtk-3.0/assets/maximized-normal.svg
-!/.config/gtk-3.0/assets/maximize-hover.svg
-!/.config/gtk-3.0/assets/maximize-normal.svg
-!/.config/gtk-3.0/assets/minimize-active.svg
-!/.config/gtk-3.0/assets/minimize-backdrop-active.svg
-!/.config/gtk-3.0/assets/minimize-backdrop-hover.svg
-!/.config/gtk-3.0/assets/minimize-backdrop-normal.svg
-!/.config/gtk-3.0/assets/minimize-hover.svg
-!/.config/gtk-3.0/assets/minimize-normal.svg
-!/.config/gtk-3.0/colors.css
-!/.config/gtk-3.0/gtk.css
-!/.config/gtk-3.0/settings.ini
-!/.config/gtk-3.0/window_decorations.css
-
-# .config/gtk-4.0
-!/.config/gtk-4.0/
-!/.config/gtk-4.0/colors.css
-!/.config/gtk-4.0/gtk.css
-!/.config/gtk-4.0/settings.ini
-!/.config/gtk-4.0/window_decorations.css
-
 # .config/hypr
 !/.config/hypr/
 !/.config/hypr/hyprland.conf.bak
@@ -140,14 +100,6 @@
 !/.config/nvim/
 !/.config/nvim/init.lua
 !/.config/nvim/nvim-pack-lock.json
-
-# .config/qt5ct
-!/.config/qt5ct/
-!/.config/qt5ct/qt5ct.conf
-
-# .config/qt6ct
-!/.config/qt6ct/
-!/.config/qt6ct/qt6ct.conf
 
 # .config/rofi
 !/.config/rofi/
