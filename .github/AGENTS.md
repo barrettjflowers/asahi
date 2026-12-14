@@ -40,6 +40,11 @@
 - Sunshine is the only remote desktop service; WayVNC and noVNC were removed. Remote desktop units can expose network services. Do not change bind addresses, startup behavior, or enablement without explicit approval.
 - After user-unit changes, verify with `systemd-analyze --user verify <unit>` where applicable, then run `systemctl --user daemon-reload` only when applying the change is intended.
 
+## Boot chain
+
+- Since 2026-12-13 the Mac boots m1n1 → Linux directly; U-Boot and GRUB stay installed but do not run. `~/.scripts/m1n1-direct.py` builds `/boot/efi/m1n1/boot.bin` (m1n1, vars, DTBs, gzip initramfs, gzip kernel). Boot args come from `/etc/kernel/cmdline`, not `/etc/default/grub`. `.github/m1n1-direct.md` has the build details, undo (`sudo update-m1n1`) and macOS recovery steps.
+- The stock kernel-install hook `15-update-m1n1.install` still rewrites `boot.bin` with U-Boot on each kernel update until it is overridden in `/etc/kernel/install.d/`. Update this section and `.github/m1n1-direct.md` when that changes.
+
 ## Sensitive and application-owned state
 
 - Never print, summarize, or casually modify credential material under `~/.config/rclone`, `~/.config/sunshine/credentials`, `~/.config/pulse/cookie`, Go telemetry tokens, OBS service settings, or OBS WebSocket settings.
