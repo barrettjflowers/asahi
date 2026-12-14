@@ -1,5 +1,9 @@
 # m1n1 direct boot (no U-Boot, no GRUB)
 
+> **Status: reverted 2026-12-13.** About 1 s faster, not worth losing the boot menu.
+> The Mac is back on m1n1 → quiet custom U-Boot → GRUB (see the Boot chain section in
+> `AGENTS.md`). The script and notes below are kept for reference.
+
 Log of the boot-chain change made 2026-12-13 on this M2 MacBook Air (`apple,j413`, t8112),
 Fedora Asahi Remix 44, kernel `7.3.4-401.asahi.fc44.aarch64+16k`.
 

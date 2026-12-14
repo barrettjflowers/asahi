@@ -42,8 +42,14 @@
 
 ## Boot chain
 
-- Since 2026-12-13 the Mac boots m1n1 → Linux directly; U-Boot and GRUB stay installed but do not run. `~/.scripts/m1n1-direct.py` builds `/boot/efi/m1n1/boot.bin` (m1n1, vars, DTBs, gzip initramfs, gzip kernel). Boot args come from `/etc/kernel/cmdline`, not `/etc/default/grub`. `.github/m1n1-direct.md` has the build details, undo (`sudo update-m1n1`) and macOS recovery steps.
-- The stock kernel-install hook `15-update-m1n1.install` still rewrites `boot.bin` with U-Boot on each kernel update until it is overridden in `/etc/kernel/install.d/`. Update this section and `.github/m1n1-direct.md` when that changes.
+- Chain: m1n1 stage 1 → m1n1 stage 2 → custom quiet U-Boot → GRUB → Linux. `update-m1n1` (run by the kernel-install hook `15-update-m1n1.install` and by m1n1 package updates) builds `/boot/efi/m1n1/boot.bin` from `/usr/lib64/m1n1/m1n1.bin`, the kernel's DTBs and the U-Boot named in `/etc/sysconfig/update-m1n1` (`U_BOOT=/usr/local/share/uboot/apple_m1/u-boot-nodtb.bin`). Both that file and `/etc/default/grub` are `%config(noreplace)`, so package updates keep them.
+- The U-Boot is built from the Asahi fork in `~/.local/src/u-boot` (`AsahiLinux/u-boot`, branch `asahi`, commit `b33034a`, 2026.07; built 2026-12-13 when Fedora's `uboot-images-armv8` was `2026.07-101.fc44`). Changes from stock: `board/apple/mac/mac.env` sets `stdout=serial` and `stderr=serial` (nothing on screen); `.config` disables `VIDEO_LOGO` and `DISPLAY_BOARDINFO_LATE` and sets `BOOTDELAY=0`. `TOOLS_LIBCRYPTO`, `TOOLS_FIT_SIGNATURE` and `TOOLS_KWBIMAGE` are disabled only because Fedora's `openssl-devel` lacks `openssl/engine.h`. The previous custom build is kept as `u-boot-nodtb.bin.noisy`.
+- Because U-Boot prints nothing on screen, GRUB uses `GRUB_TERMINAL_OUTPUT="gfxterm"` so its menu stays visible.
+- **On every system update (dnf upgrade, system-upgrade, or when the user asks about updating), check:**
+  1. `rpm -q uboot-images-armv8`. If newer than `2026.07-101.fc44`, Asahi changed U-Boot; tell the user and offer a rebuild: `git -C ~/.local/src/u-boot pull`, reapply the `mac.env` edit, `make apple_m1_defconfig`, reapply the config changes above with `scripts/config`, `make olddefconfig && make -j$(nproc)`, then (user, sudo) `install -m644 ~/.local/src/u-boot/u-boot-nodtb.bin /usr/local/share/uboot/apple_m1/u-boot-nodtb.bin && update-m1n1`. Then update the commit and version recorded here.
+  2. `ls /etc/sysconfig/update-m1n1.rpmnew /etc/default/grub.rpmnew` for new upstream defaults to merge by hand.
+  3. If a kernel was updated, warn that the first reboot is where a pinned U-Boot could fail to read newer DTBs. Recovery: macOS, mount the ESP, copy `m1n1/boot.bin.old` (previous kernel's DTBs) over `m1n1/boot.bin`.
+- Direct boot (m1n1 → Linux, no U-Boot/GRUB) was tried and reverted on 2026-12-13: about 1 s faster (24 s vs 25 s) but no boot menu. `.github/m1n1-direct.md` and `~/.scripts/m1n1-direct.py` document it; it is not active. `/boot/efi/m1n1/boot.bin.uboot` is a leftover copy of the old noisy U-Boot image from that test.
 
 ## Sensitive and application-owned state
 
