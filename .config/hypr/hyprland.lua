@@ -19,7 +19,7 @@ hl.monitor({
 
 local control  = "SUPER" -- was $control
 local command  = "CTRL"  -- was $command
-local terminal = "kitty"
+local terminal = "kitty -1" -- single instance: all windows share one process
 local menu     = "pkill -x rofi || rofi -show drun"
 
 -------------------
@@ -38,7 +38,7 @@ hl.on("hyprland.start", function ()
     -- bootstrap startup apps
     hl.exec_cmd("vivaldi file:///home/barrettjflowers/.config/css/newtab.html", { workspace = "1 silent" })
     hl.exec_cmd("flatpak run md.obsidian.Obsidian", { workspace = "4 silent" })
-    hl.exec_cmd("kitty",                          { workspace = "3" })
+    hl.exec_cmd(terminal,                         { workspace = "3" })
 
     -- audio device setup (Asahi jack)
     hl.exec_cmd("pactl set-card-profile 46 HiFi && pactl set-default-source effect_output.j413-mic && pactl set-source-mute effect_output.j413-mic 0 && pactl set-source-volume effect_output.j413-mic 150% && amixer -c 1 cset name='Jack ADC PGA' 24 && amixer -c 1 cset name='Jack ADC Preamp' 2")

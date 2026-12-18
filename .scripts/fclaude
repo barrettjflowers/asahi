@@ -226,7 +226,7 @@ def open_session(sid, cwd, kind):
         print(f"fclaude: {short(cwd)} no longer exists; opening in ~ (resume may not find it)",
               file=sys.stderr)
     subprocess.Popen(
-        ["kitty", "--directory", folder, "zsh", "-ic", f"{cmd}; exec zsh"],
+        ["kitty", "-1", "--directory", folder, "zsh", "-ic", f"{cmd}; exec zsh"],
         start_new_session=True,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )

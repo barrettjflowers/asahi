@@ -63,6 +63,20 @@
 - Both build dirs were moved from a temp dir: rebuild with `meson setup --wipe build` first.
 - **On updates:** if `avd-fw` or the kernel's `apple_avd` changes, the override in `firmware/updates` may be too old for the new driver (`dmesg | grep avd`); rebuild from the new `avd-fw` source RPM (`dnf download --source avd-fw`) with `-Dvideo-codecs=all`. To go back to the package: delete the files in `firmware/updates/apple/`.
 
+## Local LLM (llama.cpp on the GPU)
+
+- `~/.local/bin/gemma` (untracked) runs `llama-server` in router mode at `http://127.0.0.1:9931` (pi's default llama.cpp URL; web chat + OpenAI API), `--models-max 1`. Per-model flags live in `~/.local/share/models/presets.ini` (untracked); the only preset, `gemma-4-26b`, is Gemma 4 26B-A4B (`unsloth/gemma-4-26B-A4B-it-GGUF`, `UD-IQ4_XS`, 12.7 GiB, in `~/.local/share/models/`) and loads on the first request. Requests must name `"model": "gemma-4-26b"`. It thinks before answering (`reasoning_content`), so give it a generous `max_tokens`.
+- pi (`~/.local/bin/pi`, 1.10.0) uses it through its built-in llama.cpp provider, set up with `/login llama.cpp` (URL stored in `~/.pi/agent/auth.json`). `LLAMA_BASE_URL` alone does not fill the model list for `pi -p` / `--list-models`.
+- llama.cpp is built from `~/.local/src/llama.cpp` (shallow clone, commit `44907cc`, 2026-12-19) with `cmake -B build -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release`; needs `vulkan-loader-devel`, `glslc`. Fedora's `llama-cpp` package is too old for Gemma 4. Rebuild: `git -C ~/.local/src/llama.cpp pull && cmake --build build -j8 --target llama-server llama-cli llama-bench`.
+- Honeykrisp reports an 11.5 GiB GPU heap (about half of RAM), and llama.cpp's `Vulkan_Host` buffer counts against it too. The desktop's own GPU buffers count too. So: `--no-host` plus `--n-cpu-moe 12` (12 of 30 expert layers on the CPU, kept out of the host heap). With 8 it loads and benchmarks, but pi's ~1300-token prompts fail mid-decode with `ErrorOutOfDeviceMemory`; 4 or less does not load. Through pi with 12: ~53–64 tok/s prompt, ~8.9 tok/s output without MTP.
+- MTP speculative decoding is on in the preset (`model-draft` = `mtp-gemma-4-26B-A4B-it.gguf` from the same unsloth repo, `spec-type = draft-mtp`, `spec-draft-n-max = 1`): 8.9 → ~10 tok/s output, ~80 % acceptance. The default draft length gives no gain. Most of the wall time in pi is Gemma's thinking (a 5-line answer: ~1000 tokens, 2 min 18 s); `/thinking off` in pi is the big lever. `-t 4` (P-cores) beats 8 threads.
+- Measured 2026-12-18 (`llama-bench`): GPU hybrid 85 tok/s prompt, 10 tok/s output; CPU only (`GGML_VK_VISIBLE_DEVICES=none -ngl 0`) 24 tok/s prompt, 10.6 tok/s output. Output speed is memory-bandwidth-bound, so the GPU mainly speeds up prompt reading.
+- Ollama (`/usr/local/bin/ollama`, system service, disabled 2026-12-18 to save RAM) has no Vulkan backend here and runs CPU only; it holds no models.
+
+## Disabled services
+
+- Disabled 2026-12-18 with `systemctl disable --now` to save RAM: abrt (`abrtd`, `abrt-journal-core`, `abrt-oops`, `abrt-xorg`), `rsyslog` (journald keeps logs), `ollama`, `ModemManager` (no modem), `pcscd.socket`/`pcscd` (smart cards), `gssproxy` (Kerberos/NFS). Re-enable with `sudo systemctl enable --now <unit>`.
+
 ## Sensitive and application-owned state
 
 - Never print, summarize, or casually modify credential material under `~/.config/rclone`, `~/.config/sunshine/credentials`, `~/.config/pulse/cookie`, Go telemetry tokens, OBS service settings, or OBS WebSocket settings.
