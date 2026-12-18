@@ -86,6 +86,7 @@ return {
     accent = "rgb($ACCENT)",
     inactive = "rgb($INACTIVE)",
     urgent = "rgb($URGENT)",
+    surface2 = "rgb($SURFACE2)",
 }
 EOF
 

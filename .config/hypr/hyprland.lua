@@ -191,7 +191,7 @@ hl.config({
         border_size      = 2,
         col = {
             active_border   = accent,
-            inactive_border = inactive,
+            inactive_border = colors.surface2, -- dark (BACKGROUND moved 15%), so the active border stands out
         },
 		},
 

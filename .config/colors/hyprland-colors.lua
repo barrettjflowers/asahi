@@ -5,4 +5,5 @@ return {
     accent = "rgb(c1afb9)",
     inactive = "rgb(c8a3bc)",
     urgent = "rgb(ff9eb6)",
+    surface2 = "rgb(3e3842)",
 }
