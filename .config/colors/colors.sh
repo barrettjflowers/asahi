@@ -1,11 +1,11 @@
 #!/bin/bash
 # One source of truth — edit the 5 hex values below, then run ./colors.sh
 
-BACKGROUND="d4ccb9"
-TEXT="45363b"
-ACCENT="45363b"
-INACTIVE="958b83"
-URGENT="bd100d"
+BACKGROUND="1c1621"
+TEXT="c1afb9"
+ACCENT="c1afb9"
+INACTIVE="c8a3bc"
+URGENT="ff9eb6"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -292,9 +292,34 @@ cat > ~/.claude/themes/ansi-bright.json << JSONEOF
 }
 JSONEOF
 
+# Inside Neovim's :terminal (no COLORTERM) Claude Code has only 256 colors and
+# turns each theme color into the nearest xterm-256 index (chalk's rgbToAnsi256):
+# the border shows light gray, past prompts yellow. Point those indexes in kitty at
+# the real colors. BACKGROUND goes last so the hidden border wins a collision.
+idx256() {  # hex -> xterm-256 index, as chalk computes it
+    local r=$((16#${1:0:2})) g=$((16#${1:2:2})) b=$((16#${1:4:2}))
+    if (( r == g && g == b )); then
+        if (( r < 8 )); then echo 16
+        elif (( r > 248 )); then echo 231
+        else echo $(( ((r - 8) * 48 + 247) / 494 + 232 )); fi
+    else
+        echo $(( 16 + 36 * ((r * 10 + 255) / 510) + 6 * ((g * 10 + 255) / 510) + (b * 10 + 255) / 510 ))
+    fi
+}
+KITTY_256=""
+for hex in $SURFACE2 $SURFACE $BACKGROUND; do
+    KITTY_256+="color$(idx256 $hex) #$hex"$'\n'
+done
+awk -v block="$KITTY_256" '
+    /^# END_CLAUDE_256$/ { printf "%s", block; skip = 0 }
+    !skip { print }
+    /^# BEGIN_CLAUDE_256$/ { skip = 1 }
+' ~/.config/kitty/kitty.conf > ~/.config/kitty/kitty.conf.tmp && mv ~/.config/kitty/kitty.conf.tmp ~/.config/kitty/kitty.conf
+kill -USR1 $(pgrep -x kitty) 2>/dev/null
+
 # Vivaldi new tab page (about:blank can't be themed): solid BACKGROUND page
 cat > ~/.config/css/newtab.html << HTMLEOF
 <!doctype html><meta charset="utf-8"><title>New Tab</title><style>html,body{margin:0;height:100%;background:#$BACKGROUND}</style>
 HTMLEOF
 
-echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json"
+echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block"

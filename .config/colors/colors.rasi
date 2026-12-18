@@ -1,11 +1,11 @@
 * {
-    bg:                          #d4ccb9;
-    foreground-color:            #45363b;
-    foreground-color-alt:        #45363b;
-    accent-color:                #45363b;
-    border-color:                #45363b;
-    on:                          #45363b;
-    off:                         #958b83;
-    urgent:                      #bd100d;
-    surface:                     #bfb8a7;
+    bg:                          #1c1621;
+    foreground-color:            #c1afb9;
+    foreground-color-alt:        #c1afb9;
+    accent-color:                #c1afb9;
+    border-color:                #c1afb9;
+    on:                          #c1afb9;
+    off:                         #c8a3bc;
+    urgent:                      #ff9eb6;
+    surface:                     #322d37;
 }

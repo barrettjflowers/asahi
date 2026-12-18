@@ -1,8 +1,18 @@
 [
-    // left half: ends at the notch (width 1600 logical / 2 = 800)
+    // NOTCH (logical px: 2560x1664 at scale 2 = 1280 wide)
+    //
+    //   0                         547    640    733                        1280
+    //   |  "left" bar              |▓▓▓▓▓▓|▓▓▓▓▓▓|              "right" bar  |
+    //   |                          |▓▓▓ NOTCH ▓▓▓|                           |
+    //   |                          |<-93->|<-93->|                           |
+    //
+    //   640 = screen centre, where the two bars meet ("margin-right" / "margin-left")
+    //   93  = half the notch, kept clear by padding in style.css
+    //   LAST entry of left "modules-right" and FIRST entry of right "modules-left" touch the notch
+
     {
         "name": "left",
-        "layer": "top",
+        "layer": "bottom", // under the scratchpad dim (dim_special in hyprland.lua)
         "height": 26,
         "fixed-center": false, // no reserved middle section, so each side can use the full half
         "position": "top",
@@ -12,7 +22,7 @@
         "margin-bottom": -3,
         "margin-left": 3,
         "margin-right": 640,
-        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "battery", "hyprland/workspaces", "hyprland/window", "custom/disk", "custom/recording"],
+        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "battery", "hyprland/workspaces", "hyprland/window", "custom/disk" /* ▓ NOTCH ▓ */],
 
         "hyprland/window": {
             "format": "{class}",
@@ -82,13 +92,6 @@
             "format": "󰣳 {}",
             "interval": 60
         },
-        "custom/recording": {
-            "format": "{}",
-            "return-type": "json",
-            "interval": 1,
-            "exec": "~/.config/waybar/scripts/record-indicator.sh",
-            "tooltip": false
-        },
         "bluetooth": {
             "format-on": "󰂯",
             "format-off": "BT-off",
@@ -115,11 +118,11 @@
             "spacing": 10
         },
     },
-    // right half: starts at the notch
+    // right half: starts at the screen centre (see NOTCH at the top)
     {
         "name": "right",
         "exclusive": false, // the left bar reserves the space; two reservations would stack
-        "layer": "top",
+        "layer": "bottom", // under the scratchpad dim (dim_special in hyprland.lua)
         "height": 26,
         "fixed-center": false, // no reserved middle section, so each side can use the full half
         "position": "top",
@@ -129,7 +132,16 @@
         "margin-bottom": -3,
         "margin-left": 640,
         "margin-right": 3,
-        "modules-left": ["group/metrics", "network", "clock"],
+        "modules-left": [/* ▓ NOTCH ▓ */ "custom/recording", "group/metrics", "network", "clock"],
+
+        // hidden unless recording (the script prints empty text)
+        "custom/recording": {
+            "format": "{}",
+            "return-type": "json",
+            "interval": 1,
+            "exec": "~/.config/waybar/scripts/record-indicator.sh",
+            "tooltip": false
+        },
 
         // one shared background; a group's children have no bar spacing between them
         "group/metrics": {
@@ -144,7 +156,7 @@
             "on-click": "d=$(date +%F); printf %s \"$d\" | wl-copy && notify-send -a Clock 'Date copied' \"$d\"",
             "calendar": {
                 "format": {
-                    "today": "<span background='#bfb8a7'>{}</span>"
+                    "today": "<span background='#322d37'>{}</span>"
                 }
             }
         },

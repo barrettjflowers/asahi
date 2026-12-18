@@ -1,7 +1,7 @@
 @import "../colors/colors.rasi"
 
 configuration {
-    font:                        "Iosevka Nerd Font Mono Bold 10";
+    font:                        "JetBrainsMono Nerd Font Mono Bold 10";
     location:                    2;
     drun-display-format:         "{name}";
     display-drun:                "Binaries";
@@ -20,7 +20,7 @@ configuration {
     normal-foreground:           @foreground-color;
     alternate-normal-background: transparent;
     alternate-normal-foreground: @foreground-color;
-    selected-normal-foreground:  @off;
+    selected-normal-foreground:  @bg;
     selected-normal-background:  @border-color;
     urgent-foreground:           @urgent;
     active-foreground:           @foreground-color;
@@ -96,7 +96,7 @@ element urgent {
 }
 
 element selected {
-    text-color:                @off;
+    text-color:                @bg;
     background-color:          @border-color;
 }
 
@@ -106,7 +106,7 @@ element selected.urgent {
 }
 
 element selected.active {
-    text-color:                @accent-color;
+    text-color:                @bg;
     background-color:          @border-color;
 }
 
@@ -140,7 +140,7 @@ sidebar {
 }
 
 button.selected {
-    text-color:                @off;
+    text-color:                @bg;
     background-color:          @border-color;
 }
 
