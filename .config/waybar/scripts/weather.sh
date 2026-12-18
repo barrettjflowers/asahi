@@ -11,7 +11,7 @@ while true; do
     # wall clock, so time spent suspended counts and a wake triggers a fetch
     now=$(date +%s)
     if (( now >= next )); then
-        temp=$(curl -s -m 10 "$url" | jq -r '.current.temperature_2m | "\(.)°F"' 2>/dev/null)
+        temp=$(curl -s -m 10 "$url" | jq -r '.current.temperature_2m | floor | "\(.)°F"' 2>/dev/null)
         if [[ $temp =~ ^-?[0-9] ]]; then
             last=$temp
             echo "$temp" > "$cache"

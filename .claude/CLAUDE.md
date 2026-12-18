@@ -53,6 +53,10 @@ Do not load by default. Before running any IndyHost card, QA, deploy or release
 skill (`card-*`, `env-deploy-*`, `release-merge-rc`) or answering about that workflow,
 read `~/Documents/Vault/barrettjflowers/bin/Devops Release Procedure.md` and follow its order.
 
+Teams posts (e.g. "QA Updated"): Teams does not render pasted markdown. Also write the post
+as HTML (bullets as `<ul>`, Trello links as `<a>`, builds in `<pre>`) to the scratchpad and
+copy it with `wl-copy --type text/html < <file>`, then tell me to paste.
+
 # Dotfiles / this machine
 
 The home directory is the dotfiles repo (`~/.git`, remote `barrettjflowers/asahi`).
@@ -65,3 +69,10 @@ When a change makes that file wrong or incomplete, update it in the same piece o
 # Git
 
 Never add Co-Authored-By, Claude-Session, or "Generated with Claude Code" lines to commits or PRs.
+
+# File edits
+
+Change files only with the Edit or Write tool, never through Bash (`sed -i`, `perl -i`,
+heredocs, `>` or `>>` redirects, `tee`, `patch`). This applies in auto mode too, even for
+one-line changes. I review every edit as a diff in Neovim, and Bash edits skip that diff.
+Temporary files in the scratchpad are exempt.

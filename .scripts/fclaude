@@ -43,7 +43,9 @@ def prompt_text(rec):
 def scan(path):
     """Pull title, start folder, branch, prompt count from one transcript."""
     info = {"cwd": None, "branch": "", "title": "", "ai": "", "name": "",
-            "first": "", "last": "", "prompts": 0, "continued": None}
+            "first": "", "last": "", "prompts": 0, "continued": None,
+            "tokens": {"in": 0, "cw": 0, "cr": 0, "out": 0}, "ctx": 0, "model": ""}
+    seen = set()
     with open(path, "rb") as fh:
         for raw in fh:
             head = raw[:40]
@@ -55,6 +57,27 @@ def scan(path):
                 info["last"] = json.loads(raw).get("lastPrompt", "")
             elif head.startswith(b'{"type":"continued-in"'):
                 info["continued"] = json.loads(raw).get("continuedInSessionId")
+            elif b'"usage"' in raw and b'"type":"assistant"' in raw:
+                try:
+                    rec = json.loads(raw)
+                except ValueError:
+                    continue
+                msg = rec.get("message") or {}
+                use = msg.get("usage")
+                # One API message is written once per content block: count it once.
+                if rec.get("type") != "assistant" or not use or msg.get("id") in seen:
+                    continue
+                seen.add(msg.get("id"))
+                tok = info["tokens"]
+                tok["in"] += use.get("input_tokens") or 0
+                tok["cw"] += use.get("cache_creation_input_tokens") or 0
+                tok["cr"] += use.get("cache_read_input_tokens") or 0
+                tok["out"] += use.get("output_tokens") or 0
+                if not rec.get("isSidechain"):
+                    info["ctx"] = ((use.get("input_tokens") or 0)
+                                   + (use.get("cache_creation_input_tokens") or 0)
+                                   + (use.get("cache_read_input_tokens") or 0))
+                    info["model"] = msg.get("model") or info["model"]
             elif b'"type":"user"' in raw:
                 try:
                     rec = json.loads(raw)
@@ -85,7 +108,8 @@ def load_all():
             continue
         key = f"{st.st_mtime_ns}:{st.st_size}"
         hit = cache.get(path)
-        info = hit["info"] if hit and hit["key"] == key else scan(path)
+        ok = hit and hit["key"] == key and "tokens" in hit["info"]
+        info = hit["info"] if ok else scan(path)
         fresh[path] = {"key": key, "info": info}
         rows.append((st.st_mtime, path, info))
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
@@ -128,6 +152,13 @@ def one_line(text, width):
     return text if len(text) <= width else text[: width - 1] + "…"
 
 
+def human(n):
+    for unit, d in (("M", 1_000_000), ("k", 1000)):
+        if n >= d:
+            return f"{n / d:.1f}{unit}" if n < d * 10 else f"{n // d}{unit}"
+    return str(n)
+
+
 def build_lines():
     rows = load_all()
     live = live_sessions()
@@ -145,7 +176,9 @@ def build_lines():
         state = f"  [{entry.get('kind', '')} {entry.get('status', '')}]" if entry else ""
         cwd = info["cwd"] or ""
         project = "~" if cwd.rstrip("/") == HOME else (os.path.basename(cwd.rstrip("/")) or "?")
-        shown = f"{mark} {ago(mtime):>4}  {one_line(project, 14):<14}  {one_line(info['title'], 70)}{state}"
+        ctx = human(info.get("ctx", 0)) if info.get("ctx") else "-"
+        shown = (f"{mark} {ago(mtime):>4}  {ctx:>5}  {one_line(project, 14):<14}  "
+                 f"{one_line(info['title'], 70)}{state}")
         kind = entry.get("kind", "") if entry else ""
         lines.append(SEP.join([path, sid, cwd, kind, shown]))
     return lines
@@ -161,6 +194,10 @@ def preview(path):
           + (f"  {DIM}branch{RESET} {info['branch']}" if info["branch"] else ""))
     print(f"{DIM}last   {RESET}{time.strftime('%a %b %d %H:%M', time.localtime(st.st_mtime))}"
           f"  {DIM}prompts{RESET} {info['prompts']}  {DIM}id{RESET} {sid[:8]}")
+    tok = info["tokens"]
+    print(f"{DIM}context{RESET} {human(info['ctx'])}  {DIM}model{RESET} {info['model'] or '?'}")
+    print(f"{DIM}tokens {RESET}in {human(tok['in'])}  out {human(tok['out'])}"
+          f"  cache write {human(tok['cw'])}  cache read {human(tok['cr'])}")
     if entry:
         print(f"running: {entry.get('kind')} {entry.get('status', '')} (pid {entry.get('pid')})")
     print()

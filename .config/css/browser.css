@@ -4,10 +4,17 @@
     --icon-exclude: none;
 }
 
+/* every character except U+2013 (–) and U+2014 (—) */
 @font-face {
-    font-family: "Iosevka UI";
-    src: local("Iosevka NF"), local("IosevkaNF");
-    /* every character except U+2013 (–) and U+2014 (—) */
+    font-family: "JetBrainsMono UI";
+    src: local("JetBrainsMono NF SemiBold"), local("JetBrainsMonoNF-SemiBold");
+    font-weight: 600;
+    unicode-range: U+0000-2012, U+2015-10FFFF;
+}
+@font-face {
+    font-family: "JetBrainsMono UI";
+    src: local("JetBrainsMono NF Bold"), local("JetBrainsMonoNF-Bold");
+    font-weight: 700 900;
     unicode-range: U+0000-2012, U+2015-10FFFF;
 }
 
@@ -23,8 +30,8 @@
     [data-icon],
     [aria-hidden="true"]
 ) {
-    font-family: "Iosevka UI", sans-serif !important;
-    font-weight: 400 !important;
+    font-family: "JetBrainsMono UI", sans-serif !important;
+    font-weight: 600 !important;
 }
 
 ::-webkit-scrollbar {

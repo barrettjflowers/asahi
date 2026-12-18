@@ -18,7 +18,7 @@ window#waybar > box {
     background: transparent;
     border-radius: 8px;
 }
-/* two half bars meet at the screen centre; padding = half the notch gap */
+/* NOTCH: two half bars meet at the screen centre; 93px = half the notch (see NOTCH in config) */
 window#waybar.left .modules-right {
     padding-right: 93px;
 }
@@ -82,7 +82,7 @@ tooltip label {
     color: @text;
 }
 /* left bar has "spacing": 0; these margins are its gaps */
-#custom-power, #custom-backlight, #pulseaudio, #battery, #workspaces, #custom-disk, #custom-recording {
+#custom-power, #custom-backlight, #pulseaudio, #battery, #workspaces, #custom-disk {
     margin-left: 5px;
 }
 /* workspaces + window title share one background: no gap, inner corners square */

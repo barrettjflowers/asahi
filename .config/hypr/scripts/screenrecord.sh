@@ -6,6 +6,7 @@ PIDFILE=/tmp/wf-recorder-pid
 LOOPS_PIDFILE=/tmp/wf-recorder-loops-pid
 OUTDIR=$HOME/Pictures/screenshots
 MIX=combined_record
+DESKTOP_VOL=0.25  # desktop audio level in the mix (1.0 = 100%); mic stays at 1.0
 
 if [ -f "$PIDFILE" ]; then
     kill "$(cat "$PIDFILE")" 2>/dev/null
@@ -44,6 +45,11 @@ sleep 0.3
 # The mic is mono, so it only gets linked to FL; link it to FR as well
 MIC_PORT=$(pw-link -l | awk -v p="input.${MIX}_mic:input_FL" '$0==p{getline; print $2; exit}')
 [ -n "$MIC_PORT" ] && pw-link "$MIC_PORT" "input.${MIX}_mic:input_FR" 2>/dev/null
+
+# Turn desktop audio down in the mix (its playback side into the mix only)
+DESKTOP_ID=$(pw-dump | jq -r --arg n "output.${MIX}_desktop" \
+    '.[] | select(.info.props."node.name"? == $n) | .id' | head -1)
+[ -n "$DESKTOP_ID" ] && wpctl set-volume "$DESKTOP_ID" "$DESKTOP_VOL"
 
 wf-recorder --audio="${MIX}_src" -c libopenh264 -C aac -f "$OUTFILE" &
 echo $! > "$PIDFILE"

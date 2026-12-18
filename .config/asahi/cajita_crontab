@@ -13,5 +13,7 @@
 23 * * * * set -a; . $HOME/.config/weekly-overview.env; set +a; cd $HOME/vault && /usr/bin/python3 padlet-check.py >> $HOME/.cache/padlet-check.log 2>&1
 # carry: hourly funding-rate snapshot (Coinbase US perp-style + Kalshi perps estimate), read-only
 5 * * * * $HOME/Dev/furo/carry/run.sh track >> $HOME/.local/state/carry-track.log 2>&1
-# bounties: scan GitHub for paid open-source bounties every 2h, Telegram on new ones (read-only)
+# bounties: scan GitHub for paid open-source bounties every 2h (read-only, no alerts)
 17 */2 * * * $HOME/Dev/furo/bounties/run.sh scan >> $HOME/.local/state/bounties.log 2>&1
+# insiders: Form 4 insider buys, paper trades and one Telegram digest; places no orders
+40 6 * * 2-6 flock -n $HOME/.insiders/lock $HOME/Dev/furo/insiders/run.sh alerts run >> $HOME/.local/state/insiders-alerts.log 2>&1

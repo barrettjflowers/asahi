@@ -7,8 +7,13 @@ if [ -f "$PIDFILE" ]; then
     exit 0
 fi
 
+# The camera only does 30 fps. Dropping every 5th frame gives 24 without the
+# ~40 ms delay that --vf=fps=24 adds.
 mpv --no-audio \
     --profile=low-latency \
+    --untimed \
+    --demuxer-lavf-o-append=video_size=1280x720 \
+    --vf='lavfi=[select=mod(n\,5)]' \
     --no-border \
     --no-osc \
     --osd-level=0 \

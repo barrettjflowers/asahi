@@ -32,6 +32,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprsunset --temperature 4100") -- warm up display
+    hl.exec_cmd("env LAN_MOUSE_SPEED=1.0 LAN_MOUSE_SCROLL=5 LAN_MOUSE_INVERT_SCROLL=1 $HOME/.local/bin/lan-mouse --capture-backend layer-shell --emulation-backend dummy daemon") -- keyboard/mouse to the iMac
+    hl.exec_cmd("$HOME/.local/bin/neru launch") -- keyboard mouse (built from ~/Dev/neru; config ~/.config/neru/config.toml)
 
     -- bootstrap startup apps
     hl.exec_cmd("vivaldi file:///home/barrettjflowers/.config/css/newtab.html", { workspace = "1 silent" })
@@ -77,6 +79,20 @@ hl.bind("SUPER + space",        hl.dsp.exec_cmd(menu))
 hl.bind("SUPER + V",            hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard.sh"))
 hl.bind(control .. " + D",      hl.dsp.exec_cmd("~/.scripts/rofi-dict.sh"))
 hl.bind("SUPER + S",            hl.dsp.exec_cmd("~/.scripts/rofi-unicode.sh"))
+
+-- Ctrl+N/P act as Down/Up in Vivaldi (address bar, menus); other apps get the key unchanged
+local function vivaldi_nav(key, arrow)
+    return function()
+        local w = hl.get_active_window()
+        if w and w.class:match("^vivaldi") then
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = arrow }))
+        else
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = key }))
+        end
+    end
+end
+hl.bind("CTRL + N", vivaldi_nav("N", "Down"), { repeating = true })
+hl.bind("CTRL + P", vivaldi_nav("P", "Up"),   { repeating = true })
 
 -- script binds
 hl.bind("SUPER + SHIFT + S",    hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
@@ -137,7 +153,7 @@ hl.window_rule({
     name  = "camera-overlay",
     match = { title = "^camera-overlay$" },
     float       = true,
-    border_size = 3,
+    border_size = 2,
     pin         = true,
     move        = {900, 80},
     opacity     = "1.0 0.8 override override",
@@ -171,8 +187,8 @@ hl.config({
         layout           = "dwindle",
         resize_on_border = true,
         gaps_in          = 2,
-        gaps_out         = 8,
-        border_size      = 3,
+        gaps_out         = 9,
+        border_size      = 2,
         col = {
             active_border   = accent,
             inactive_border = inactive,
@@ -198,7 +214,7 @@ hl.config({
         shadow = {
             enabled      = false,
             range        = 30,
-            render_power = 9,
+            render_power = 4,
             color        = "rgba(1a1a1a66)",
         },
 
@@ -206,7 +222,9 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
         rounding         = 10,
-        dim_special      = 0.0,
+        dim_special      = 0.4, -- dims the workspace behind the open scratchpad
+        dim_inactive     = true, -- dims unfocused windows so the focused one stands out
+        dim_strength     = 0.25,
 
         blur = {
             enabled           = false,
@@ -241,7 +259,7 @@ hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3, bezier =
 
 hl.config({
     input = {
-        kb_options  = "caps:swapescape", -- ctrl:swap_lwin_lctl
+        kb_options  = "caps:escape", -- ctrl:swap_lwin_lctl
         follow_mouse = 0,
 
         touchpad = {

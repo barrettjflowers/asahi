@@ -4,14 +4,14 @@ Vivaldi DOM Tweaks
 
 /* pin real Bold face so weight 700 is never faux-bolded */
 @font-face {
-  font-family: "Iosevka VUI";
-  src: local("Iosevka NFM Bold"), local("IosevkaNFM-Bold");
+  font-family: "JetBrainsMono VUI";
+  src: local("JetBrainsMono NFM Bold"), local("JetBrainsMonoNFM-Bold");
   font-weight: 700;
 }
 
 
 * {
-  font-family: "Iosevka VUI", monospace !important;
+  font-family: "JetBrainsMono VUI", monospace !important;
 	font-weight: 700 !important;
 	font-size: 13px !important;
 }
@@ -27,7 +27,7 @@ Vivaldi DOM Tweaks
 }
 
 #urlFieldInput {
-    font-family: "Iosevka VUI", monospace !important;
+    font-family: "JetBrainsMono VUI", monospace !important;
 		font-weight: 700 !important;
     font-size: 13px !important;
 }
@@ -54,7 +54,7 @@ Vivaldi DOM Tweaks
 .OmniDropdown *,
 .OmniLinkItem,
 .omni-clickable {
-  font-family: "Iosevka VUI", monospace !important;
+  font-family: "JetBrainsMono VUI", monospace !important;
   font-weight: 700 !important;
 	font-size: 13px !important;
 }
@@ -83,6 +83,27 @@ html {
   -webkit-clip-path: none !important;
   mask-image: none !important;
   -webkit-mask-image: none !important;
+}
+
+/* drop Vivaldi's own 1px window outline (Hyprland draws the border) */
+#browser,
+#browser:not(.native):not(.fullscreen),
+#browser.normal,
+#browser.maximized,
+#main,
+#main > .inner,
+.mainwindow,
+#app {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  --colorWindowBorder: transparent !important;
+}
+
+/* hidden auto-hide bars sit just off-screen; their shadow leaked in as a
+   dark line on the right/bottom edges */
+.auto-hide-wrapper:not(.show) {
+  box-shadow: none !important;
 }
 
 .mainwindow {
