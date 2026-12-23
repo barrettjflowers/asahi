@@ -1,13 +1,58 @@
 #!/bin/bash
 # One source of truth — edit the 5 hex values below, then run ./colors.sh
 
-BACKGROUND="1c1621"
-TEXT="c1afb9"
-ACCENT="c1afb9"
-INACTIVE="c8a3bc"
-URGENT="ff9eb6"
+BACKGROUND="1d262f"
+TEXT="a1aab5"
+ACCENT="a1aab5"
+INACTIVE="27323f"
+URGENT="004a9e"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Vivaldi UI theme: `colors.sh --vivaldi` writes the palette into the user theme
+# named VIVALDI_THEME and selects it. Vivaldi overwrites Preferences while it runs, so this waits
+# for it to close. Run in the background below and before Vivaldi in hyprland.lua.
+VIVALDI_THEME="system 2"
+VIVALDI_DIR="${VIVALDI_DIR:-$HOME/.config/vivaldi-snapshot}"
+
+vivaldi_running() {
+    local lock
+    lock=$(readlink "$VIVALDI_DIR/SingletonLock") || return 1
+    [[ $(cat "/proc/${lock##*-}/comm" 2>/dev/null) == vivaldi-bin ]]
+}
+
+if [[ $1 == --vivaldi ]]; then
+    while vivaldi_running; do sleep 0.5; done
+    python3 - "$VIVALDI_DIR/Default/Preferences" "$VIVALDI_THEME" "#$BACKGROUND" "#$TEXT" "#$ACCENT" << 'PYEOF'
+import json, os, sys
+path, name, bg, fg, accent = sys.argv[1:]
+with open(path, encoding="utf-8") as f:
+    prefs = json.load(f)
+themes = [t for t in prefs["vivaldi"]["themes"]["user"] if t["name"] == name]
+if not themes:
+    sys.exit(f"Vivaldi: no user theme named {name!r}")
+colors = {"colorBg": bg, "colorFg": fg, "colorHighlightBg": accent, "colorAccentBg": accent}
+before = json.dumps(prefs)
+for t in themes:
+    t.update(colors)
+# Select the theme too: in the light/dark slot in use, or directly with scheduling off
+viv = prefs["vivaldi"]
+schedule = viv.setdefault("theme", {}).setdefault("schedule", {})
+mode = schedule.get("enabled", 1)  # 0 off, 1 follow the OS (default), 2 timeline
+if mode == 0:
+    viv["themes"]["current"] = themes[0]["id"]
+elif mode == 1:
+    slot = "dark" if viv.get("system", {}).get("desktop_theme_color") == 1 else "light"
+    schedule.setdefault("o_s", {"light": "Vivaldi1", "dark": "Vivaldi2"})[slot] = themes[0]["id"]
+if json.dumps(prefs) == before:
+    sys.exit()
+tmp = path + ".colors-tmp"
+with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+    json.dump(prefs, f, ensure_ascii=False, separators=(",", ":"))
+os.replace(tmp, path)
+PYEOF
+    exit
+fi
 
 BG_R=$((16#${BACKGROUND:0:2}))
 BG_G=$((16#${BACKGROUND:2:2}))
@@ -322,5 +367,10 @@ kill -USR1 $(pgrep -x kitty) 2>/dev/null
 cat > ~/.config/css/newtab.html << HTMLEOF
 <!doctype html><meta charset="utf-8"><title>New Tab</title><style>html,body{margin:0;height:100%;background:#$BACKGROUND}</style>
 HTMLEOF
+
+# Vivaldi UI theme: replace any older waiter, then write once Vivaldi is closed
+pkill -f 'colors\.sh --vivaldi$'
+setsid -f bash "$DIR/colors.sh" --vivaldi > /dev/null 2>&1
+vivaldi_running && echo "Vivaldi is open: its theme updates when you close it and start it again"
 
 echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block"

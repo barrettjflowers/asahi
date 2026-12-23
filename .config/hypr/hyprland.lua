@@ -36,7 +36,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("$HOME/.local/bin/neru launch") -- keyboard mouse (built from ~/Dev/neru; config ~/.config/neru/config.toml)
 
     -- bootstrap startup apps
-    hl.exec_cmd("vivaldi file:///home/barrettjflowers/.config/css/newtab.html", { workspace = "1 silent" })
+    hl.exec_cmd("bash ~/.config/colors/colors.sh --vivaldi; exec vivaldi file:///home/barrettjflowers/.config/css/newtab.html", { workspace = "1 silent" }) -- palette into Vivaldi's theme first
     hl.exec_cmd("flatpak run md.obsidian.Obsidian", { workspace = "4 silent" })
     hl.exec_cmd(terminal,                         { workspace = "3" })
 

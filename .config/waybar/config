@@ -156,7 +156,7 @@
             "on-click": "d=$(date +%F); printf %s \"$d\" | wl-copy && notify-send -a Clock 'Date copied' \"$d\"",
             "calendar": {
                 "format": {
-                    "today": "<span background='#322d37'>{}</span>"
+                    "today": "<span background='#333b43'>{}</span>"
                 }
             }
         },

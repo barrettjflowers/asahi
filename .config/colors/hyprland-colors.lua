@@ -1,9 +1,9 @@
 -- Auto-generated from colors.sh
 return {
-    background = "rgba(1c1621ee)",
-    text = "rgb(c1afb9)",
-    accent = "rgb(c1afb9)",
-    inactive = "rgb(c8a3bc)",
-    urgent = "rgb(ff9eb6)",
-    surface2 = "rgb(3e3842)",
+    background = "rgba(1d262fee)",
+    text = "rgb(a1aab5)",
+    accent = "rgb(a1aab5)",
+    inactive = "rgb(27323f)",
+    urgent = "rgb(004a9e)",
+    surface2 = "rgb(3e464e)",
 }

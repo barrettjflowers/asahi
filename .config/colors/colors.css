@@ -1,6 +1,6 @@
-@define-color background rgba(28, 22, 33, 1.0);
-@define-color text #c1afb9;
-@define-color accent #c1afb9;
-@define-color inactive #c8a3bc;
-@define-color urgent #ff9eb6;
-@define-color surface #322d37;
+@define-color background rgba(29, 38, 47, 1.0);
+@define-color text #a1aab5;
+@define-color accent #a1aab5;
+@define-color inactive #27323f;
+@define-color urgent #004a9e;
+@define-color surface #333b43;

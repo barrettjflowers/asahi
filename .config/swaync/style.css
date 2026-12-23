@@ -25,7 +25,7 @@
 .notification {
   border-radius: 10px;
   border: none;
-  background: #322d37;
+  background: #333b43;
   padding: 0;
   margin: 0;
 }
@@ -39,21 +39,21 @@
   padding: 8px 12px;
   border-radius: 8px;
   background: transparent;
-  color: #c1afb9;
+  color: #a1aab5;
   border: 1px solid transparent;
 }
 
 .notification-action {
   padding: 8px 12px;
   border-radius: 8px;
-  background: #c8a3bc;
-  color: #c1afb9;
+  background: #27323f;
+  color: #a1aab5;
   border: 1px solid transparent;
 }
 
 .notification-default-action:hover,
 .notification-action:hover {
-  background: #c8a3bc;
+  background: #27323f;
 }
 
 .notification-action:not(:last-child) {
@@ -65,8 +65,8 @@
 }
 
 .close-button {
-  background: #ff9eb6;
-  color: #1c1621;
+  background: #004a9e;
+  color: #1d262f;
   border-radius: 50%;
   padding: 2px;
 }
@@ -77,29 +77,29 @@
 
 .summary {
   font-weight: 700;
-  color: #c1afb9;
+  color: #a1aab5;
 }
 
 .body {
-  color: rgba(193, 175, 185, 0.9);
+  color: rgba(161, 170, 181, 0.9);
 }
 
 .time {
-  color: rgba(193, 175, 185, 0.6);
+  color: rgba(161, 170, 181, 0.6);
 }
 
 .notification.critical {
-  border: 2px solid #ff9eb6;
+  border: 2px solid #004a9e;
 }
 
 .notification.critical .notification-default-action {
-  border-top: 3px solid #ff9eb6;
+  border-top: 3px solid #004a9e;
 }
 
 .control-center {
   border-radius: 10px;
-  border: 2px solid #c1afb9;
-  background: rgba(28, 22, 33, 0.92);
+  border: 2px solid #a1aab5;
+  background: rgba(29, 38, 47, 0.92);
   padding: 8px;
 }
 
@@ -108,23 +108,23 @@
 }
 
 .control-center-list-placeholder {
-  color: #c1afb9;
+  color: #a1aab5;
   opacity: 0.6;
 }
 
 .control-center-clear-all {
-  color: #c1afb9;
-  background: rgba(200, 163, 188, 0.6);
+  color: #a1aab5;
+  background: rgba(39, 50, 63, 0.6);
 }
 
 .control-center-clear-all:hover {
-  background: #c8a3bc;
-  color: #c1afb9;
+  background: #27323f;
+  color: #a1aab5;
 }
 
 .floating-bar {
-  background: rgba(28, 22, 33, 0.9);
-  color: #c1afb9;
+  background: rgba(29, 38, 47, 0.9);
+  color: #a1aab5;
   border-radius: 10px;
-  border: 1px solid #c8a3bc;
+  border: 1px solid #27323f;
 }
