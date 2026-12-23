@@ -7,6 +7,9 @@ ACCENT="a1aab5"
 INACTIVE="27323f"
 URGENT="004a9e"
 
+# Text in the middle of the wallpaper; \n starts a new line, empty = solid color
+QUOTE="i have no knowledge, thus i must larp"
+
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Vivaldi UI theme: `colors.sh --vivaldi` writes the palette into the user theme
@@ -322,26 +325,11 @@ cat > ~/.config/swaync/config.json << JSONEOF
 }
 JSONEOF
 
-# Claude Code theme (selected in ~/.claude/settings.json as "custom:ansi-bright"):
-# past prompts on SURFACE, hover/mouse selection on SURFACE2, prompt border hidden
-mkdir -p ~/.claude/themes
-cat > ~/.claude/themes/ansi-bright.json << JSONEOF
-{
-  "name": "ansi-bright",
-  "base": "$CLAUDE_BASE",
-  "overrides": {
-    "userMessageBackground": "#$SURFACE",
-    "userMessageBackgroundHover": "#$SURFACE2",
-    "selectionBg": "#$SURFACE2",
-    "promptBorder": "#$BACKGROUND"
-  }
-}
-JSONEOF
-
 # Inside Neovim's :terminal (no COLORTERM) Claude Code has only 256 colors and
 # turns each theme color into the nearest xterm-256 index (chalk's rgbToAnsi256):
 # the border shows light gray, past prompts yellow. Point those indexes in kitty at
-# the real colors. BACKGROUND goes last so the hidden border wins a collision.
+# the real colors. When two colors land on one index, the later one takes the next
+# free index and the theme names that index itself, as ansi256(n).
 idx256() {  # hex -> xterm-256 index, as chalk computes it
     local r=$((16#${1:0:2})) g=$((16#${1:2:2})) b=$((16#${1:4:2}))
     if (( r == g && g == b )); then
@@ -353,9 +341,34 @@ idx256() {  # hex -> xterm-256 index, as chalk computes it
     fi
 }
 KITTY_256=""
-for hex in $SURFACE2 $SURFACE $BACKGROUND; do
-    KITTY_256+="color$(idx256 $hex) #$hex"$'\n'
+declare -A CLAUDE_COLOR USED_256
+for name in SURFACE SURFACE2 BACKGROUND; do
+    hex=${!name}
+    idx=$(idx256 $hex)
+    CLAUDE_COLOR[$name]="#$hex"
+    while [[ -n ${USED_256[$idx]} ]]; do
+        idx=$(( idx < 255 ? idx + 1 : 16 ))
+        CLAUDE_COLOR[$name]="ansi256($idx)"
+    done
+    USED_256[$idx]=1
+    KITTY_256+="color$idx #$hex"$'\n'
 done
+
+# Claude Code theme (selected in ~/.claude/settings.json as "custom:ansi-bright"):
+# past prompts on SURFACE, hover/mouse selection on SURFACE2, prompt border hidden
+mkdir -p ~/.claude/themes
+cat > ~/.claude/themes/ansi-bright.json << JSONEOF
+{
+  "name": "ansi-bright",
+  "base": "$CLAUDE_BASE",
+  "overrides": {
+    "userMessageBackground": "${CLAUDE_COLOR[SURFACE]}",
+    "userMessageBackgroundHover": "${CLAUDE_COLOR[SURFACE2]}",
+    "selectionBg": "${CLAUDE_COLOR[SURFACE2]}",
+    "promptBorder": "${CLAUDE_COLOR[BACKGROUND]}"
+  }
+}
+JSONEOF
 awk -v block="$KITTY_256" '
     /^# END_CLAUDE_256$/ { printf "%s", block; skip = 0 }
     !skip { print }
@@ -368,9 +381,16 @@ cat > ~/.config/css/newtab.html << HTMLEOF
 <!doctype html><meta charset="utf-8"><title>New Tab</title><style>html,body{margin:0;height:100%;background:#$BACKGROUND}</style>
 HTMLEOF
 
+# Wallpaper (hyprpaper.conf): QUOTE in TEXT on BACKGROUND, at the panel's native size
+WALLPAPER=~/Pictures/wallpapers/quote.png
+magick -size 2560x1664 "xc:#$BACKGROUND" \
+    -font "$(fc-match -f '%{file}' 'JetBrainsMono NFM SemiBold')" -pointsize 44 -fill "#$TEXT" \
+    -gravity center -annotate +0+0 "${QUOTE//%/%%}" "$WALLPAPER"
+hyprctl hyprpaper wallpaper ",$WALLPAPER,cover" > /dev/null
+
 # Vivaldi UI theme: replace any older waiter, then write once Vivaldi is closed
 pkill -f 'colors\.sh --vivaldi$'
 setsid -f bash "$DIR/colors.sh" --vivaldi > /dev/null 2>&1
 vivaldi_running && echo "Vivaldi is open: its theme updates when you close it and start it again"
 
-echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block"
+echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block, wallpapers/quote.png"
