@@ -381,8 +381,214 @@ cat > ~/.config/css/newtab.html << HTMLEOF
 <!doctype html><meta charset="utf-8"><title>New Tab</title><style>html,body{margin:0;height:100%;background:#$BACKGROUND}</style>
 HTMLEOF
 
+# Microsoft Teams (web app in Vivaldi), a UserCSS style for Stylus: every Fluent UI color
+# token Teams reads is pointed at the palette. Each `tokens` line is a palette color,
+# then the --color* names it replaces.
+tokens() {
+    local color=$1 name
+    [[ $color == transparent ]] || color="var(--d-$color)"
+    shift
+    for name; do echo "    --color$name: $color !important;"; done
+}
+HUES=({Anchor,Beige,Berry,Blue,Brass,Brown,Cornflower,Cranberry,DarkGreen,DarkOrange,DarkRed,Forest,Gold,Grape,Green,Lavender,LightGreen,LightTeal,Lilac,Magenta,Marigold,Mink,Navy,Peach,Pink,Platinum,Plum,Pumpkin,Purple,Red,RoyalBlue,Seafoam,Steel,Teal,Yellow})
+teams_tokens() {
+    echo "    /* backgrounds */"
+    tokens bg NeutralBackground{{1..10},{13..19}} NeutralBackgroundAlpha{,2} DefaultBackground7 ALTabBackground \
+        BackgroundAcrylicColorized{,Fallback} SurfaceBackground SurfaceGradient Glass50 \
+        GlassBackground{GradientBase,GradientFallback,OnCanvas} GroundGlass Tray{,Fallback} \
+        SettingsPanelBackground SourcesFolder{Background,LoadingBackground} StaticPhotoViewBackground \
+        ShimmerElementsGroupBackgroundColor CardEmptyBackground1 BrandBackgroundInverted Black
+    tokens inactive NeutralBackground{1,2,3,4,5,7}Hover NeutralBackgroundDisabled{,2} \
+        NeutralCardBackground{,Disabled} SubtleBackground{Hover,LightAlphaHover,InvertedHover} \
+        FloatingBackground{,Disabled} SearchInputBackground1 MenuItemBackgroundHover PillBackgroundHover \
+        ButtonBackground{1,2,2Disabled} HeroButtonBackground PrimaryBackgroundInteracted \
+        GlassBackgroundInteracted CommandBarSubtleBackgroundInvertedHover StaticPhotoViewButtonHover \
+        CardOverlayBackground{1,2} NeutralStencil1{,Alpha} ShimmerBackground1 BrandBackgroundInvertedHover \
+        DragAndDropBackground{1,2} BrandBackground2{,Hover}
+    tokens surface NeutralBackground{1,2,3,4,5,7}{Pressed,Selected} NeutralBackgroundStatic \
+        NeutralCardBackground{Hover,Pressed,Selected} BackgroundNeutral{Heavy,Loud} \
+        SubtleBackground{,LightAlpha,Inverted}{Pressed,Selected} FloatingBackground{Hover,Pressed,Selected} \
+        SearchInputBackground1{Hover,Pressed} MenuItemBackgroundPressed PillBackgroundSelected{,Hover} \
+        ButtonBackground{1Hover,1Pressed,2Hover,2Pressed,2Selected} HeroButtonBackground{Hover,Pressed,Selected} \
+        GlassBackgroundActive CardOverlayBackground1Hover NeutralStencil2{,Alpha} ShimmerBackground2 \
+        BrandBackgroundInverted{Pressed,Selected} BrandBackground2Pressed TileSelectionBackground
+    tokens surface2 BrandBackground{,Static,3Static,4Static} AvatarBackground BadgeBackground \
+        PersonaShimInitialsColor MonetizationButtonBackground CaptureButtonHover FABBadgeBackground
+    tokens inactive BrandBackground{Hover,Pressed,PressedGlobal,Selected}
+    tokens accent CompoundBrandBackground{,Hover,Pressed} NeutralBackgroundInverted{,Hover,Pressed,Selected} \
+        SurfaceBackgroundInverted
+    tokens dim NeutralBackgroundInvertedDisabled
+    tokens scrim BackgroundOverlay OverlayBackground{,2,3} OverlayCustom Black{50,80} TileOverlayBackground \
+        SourcesFolderOverlayBackground ScrollbarOverlay CompoundBrandBackgroundAlpha20
+    tokens transparent SubtleBackground{,LightAlpha,Inverted} TransparentBackground{,Hover,Pressed,Selected} \
+        ActionBarGlowBackground FABGlowBackground{Hover,Pressed}
+
+    echo "    /* text and icons */"
+    tokens text NeutralForeground{1,2,5}{,Hover,Pressed,Selected} NeutralForeground1Focus \
+        NeutralForeground3{Hover,Pressed,Selected} NeutralForeground2Link{,Hover,Pressed,Selected} \
+        NeutralForeground{OnBrand,StaticInverted} Avatar BadgeForeground PersonaShimInitialsTextColor ButtonIcon
+    tokens accent NeutralForeground{2,3}Brand{Hover,Pressed,Selected} BrandForeground{1,2} \
+        BrandForeground{1Global,1Pressed,2Hover,2Pressed} BrandForegroundLink{,Hover,Pressed,Selected} \
+        BrandForegroundInverted{,Hover,Pressed} BrandForegroundOnLight{,Hover,Pressed,PressedAlpha40,Selected} \
+        CompoundBrandForeground1{,Hover,Pressed} IconForegroundSelected TeamsBrand1{Hover,Pressed,Selected} \
+        BrandFlair{1,2,3} HCFlair{1,2,3} {BrandMorseCode,HCMorseCode}{1..9} TeamsAiInterpreterIconMiddle
+    tokens dim NeutralForeground{3,4,Disabled,InvertedDisabled} SecondaryText
+    tokens bg NeutralForegroundInverted{,2,Hover,Pressed,Selected,Link,LinkHover,LinkPressed,LinkSelected} \
+        NeutralForeground1Static
+
+    echo "    /* borders */"
+    tokens inactive NeutralStroke{2,3,4,Subtle,Alpha,Alpha2,AlphaOnDark,Disabled,Disabled2,InvertedDisabled} \
+        PillStroke{1,2,2Disabled} SurfaceStroke{1,2} BrandStroke2{,Contrast} SourcesFolderStroke StrokeNeutralSoft \
+        GroundGlassBorder TeamsNeutralStrokeSubtleAlpha FABStrokeDisabled
+    tokens surface2 NeutralStroke1{,Hover,Pressed,Selected} NeutralStroke4{Hover,Pressed,Selected} \
+        BrandStroke2{Hover,Pressed} FloatingStroke PillStroke2Hover StrokeNeutralHeavy FABStroke{,Hover}
+    tokens dim NeutralStrokeAccessible
+    tokens accent NeutralStrokeAccessible{Hover,Pressed,Selected} NeutralStrokeOnBrand2{,Hover,Pressed,Selected} \
+        BrandStroke1 CompoundBrandStroke{,Hover,Pressed} StrokeFocus{2,3} TeamsAiInterpreterSpeakerStroke
+    tokens bg NeutralStrokeOnBrand StrokeFocus1 BadgeStroke SurfaceStrokeInverted1
+    tokens transparent TransparentStroke{,Interactive,Disabled}
+
+    echo "    /* status, presence and avatar hues */"
+    tokens surface2 "${HUES[@]/%/Background2}"
+    tokens text "${HUES[@]/%/Foreground2}"
+    tokens accent "${HUES[@]/%/BorderActive}"
+    tokens inactive {Berry,DarkOrange,Green,LightGreen,Marigold,Red,Yellow}Background1
+    tokens surface2 {Berry,DarkOrange,Green,LightGreen,Marigold,Yellow}Border1
+    tokens accent {Berry,DarkOrange,Green,LightGreen,Marigold,Yellow}Border2
+    tokens text {DarkOrange,Green,LightGreen,Marigold,Red,Yellow}Foreground{1,3} BerryForeground1 RedForeground1HCBlack
+    tokens surface2 {DarkOrange,Green,LightGreen}Background3
+    tokens dim {Berry,Marigold}Background3 BerryForeground3
+    tokens accent YellowBackground3
+    tokens urgent RedBackground3{,Hover,Pressed} RedBorder{1,2}
+    tokens bg {Green,Red,Yellow}ForegroundInverted
+    tokens inactive Status{Danger,Success,Warning}Background1 Status{Success,Warning}Background1Hover
+    tokens surface2 Status{Success,Warning}{Background2,Border1} StatusSuccessBackground3
+    tokens accent StatusWarningBackground3 Status{Success,Warning}Border{2,Active}
+    tokens urgent StatusDanger{Background2,Background3,Background3Hover,Background3Pressed,Border1,Border2,BorderActive}
+    tokens text Status{Danger,Success,Warning}Foreground{1,2,3}
+    tokens bg Status{Danger,Success,Warning}ForegroundInverted
+
+    echo "    /* no shadows or glows: surfaces are separated by borders instead */"
+    tokens transparent BrandFlair{1,2,3}Transparent NeutralShadow{Ambient,Key}{,Darker,Lighter} \
+        BrandShadow{Ambient,Key} GroundGlassShadow TeamsButtonComposite{Focus,Hover}Shadow{1..4} \
+        TeamsComposite{Active,Hover}Shadow{1..4}
+    printf '    --%s: 0 0 transparent !important;\n' shadow{2,4,8,16,28,64}{,Brand} shadowFlair{1,2,3} colorFlairShadow{1,2}
+}
+# The HUES and their per-hue lines above are --colorPalette* names
+teams_tokens_css() {
+    local hues
+    hues=$(IFS='|'; echo "${HUES[*]}")
+    teams_tokens | sed -E "s/--color(($hues)(Background|Foreground|Border))/--colorPalette\1/"
+}
+
+cat > ~/.config/css/teams.css << CSSEOF
+/* ==UserStyle==
+@name           Teams (desktop palette)
+@namespace      barrettjflowers/asahi
+@version        1.0.0
+@description    Microsoft Teams in the colors.sh palette. Generated by colors.sh.
+==/UserStyle== */
+
+@-moz-document domain("teams.cloud.microsoft"), domain("teams.microsoft.com"), domain("teams.live.com") {
+
+:root {
+    --d-bg: #$BACKGROUND;
+    --d-text: #$TEXT;
+    --d-accent: #$ACCENT;
+    --d-inactive: #$INACTIVE;
+    --d-urgent: #$URGENT;
+    --d-surface: #$SURFACE;
+    --d-surface2: #$SURFACE2;
+    --d-dim: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.7);
+    --d-scrim: rgba($BG_R, $BG_G, $BG_B, 0.8);
+    color-scheme: ${CLAUDE_BASE%-ansi};
+    accent-color: var(--d-accent);
+}
+
+:root, .fui-FluentProvider {
+$(teams_tokens_css)
+}
+
+/* Teams copies the first one into <meta name="theme-color"> while loading, and Vivaldi
+   paints the window buttons of the installed app with it */
+html {
+    --themeTitleBarBackgroundColor: #$BACKGROUND !important;
+    --themeTitleBarColor: #$TEXT !important;
+    --themeBackgroundColor: #$BACKGROUND !important;
+    --themeColor: #$TEXT !important;
+}
+
+html, body {
+    background: var(--d-bg) !important;
+    color: var(--d-text);
+}
+
+::selection {
+    background: var(--d-accent) !important;
+    color: var(--d-bg) !important;
+}
+
+/* menus, dialogs and popups */
+.fui-MenuPopover,
+.fui-PopoverSurface,
+.fui-DialogSurface,
+.fui-Listbox,
+.fui-Toast,
+.fui-Tooltip__content {
+    background-color: var(--d-bg) !important;
+    color: var(--d-text) !important;
+    border: 1px solid var(--d-surface2) !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+/* chat bubbles: theirs, then mine */
+.fui-ChatMessage__body {
+    background-color: var(--d-inactive) !important;
+    color: var(--d-text) !important;
+}
+.fui-ChatMyMessage__body {
+    background-color: var(--d-surface) !important;
+    color: var(--d-text) !important;
+}
+
+/* colors pasted in with a message */
+:is(.fui-ChatMessage__body, .fui-ChatMyMessage__body) :is([style*="color"], font[color]):not(img, svg, svg *) {
+    color: inherit !important;
+}
+:is(.fui-ChatMessage__body, .fui-ChatMyMessage__body) [style*="background"]:not([style*="url("]) {
+    background: var(--d-surface2) !important;
+}
+
+/* links have the text color here, so underline them */
+:is(.fui-ChatMessage__body, .fui-ChatMyMessage__body) a[href] {
+    color: var(--d-accent) !important;
+    text-decoration: underline !important;
+}
+
+:is(.fui-ChatMessage__body, .fui-ChatMyMessage__body) [itemtype\$="/Mention"] {
+    background-color: var(--d-surface2) !important;
+    color: var(--d-text) !important;
+    border-radius: 3px;
+    padding: 0 3px;
+}
+
+:is(.fui-ChatMessage__body, .fui-ChatMyMessage__body) :is(pre, code, pre *, code *) {
+    background-color: var(--d-bg) !important;
+    color: var(--d-text) !important;
+}
+
+}
+CSSEOF
+
 # Wallpaper (hyprpaper.conf): QUOTE in TEXT on BACKGROUND, at the panel's native size
-WALLPAPER=~/Pictures/wallpapers/quote.png
+# Named quote-<BACKGROUND>-<6 random characters of QUOTE>.png. The shuffle is seeded
+# with QUOTE, so the same quote and color always reuse the same file.
+QUOTE_CHARS=$(grep -o '[[:alnum:]]' <<< "${QUOTE//\\n/ }" \
+    | shuf -n 6 --random-source=<(yes "$QUOTE") | tr -d '\n')
+WALLPAPER=~/Pictures/wallpapers/quote/quote-$BACKGROUND${QUOTE_CHARS:+-$QUOTE_CHARS}.png
+mkdir -p "${WALLPAPER%/*}"
+sed -i -E "s|^( *path = ).*|\\1~/Pictures/wallpapers/quote/${WALLPAPER##*/}|" ~/.config/hypr/hyprpaper.conf
 magick -size 2560x1664 "xc:#$BACKGROUND" \
     -font "$(fc-match -f '%{file}' 'JetBrainsMono NFM SemiBold')" -pointsize 44 -fill "#$TEXT" \
     -gravity center -annotate +0+0 "${QUOTE//%/%%}" "$WALLPAPER"
@@ -393,4 +599,4 @@ pkill -f 'colors\.sh --vivaldi$'
 setsid -f bash "$DIR/colors.sh" --vivaldi > /dev/null 2>&1
 vivaldi_running && echo "Vivaldi is open: its theme updates when you close it and start it again"
 
-echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block, wallpapers/quote.png"
+echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, css/teams.css (paste into Stylus), ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block, hyprpaper.conf, wallpapers/quote/${WALLPAPER##*/}"
