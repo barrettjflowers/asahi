@@ -86,10 +86,6 @@ Do not load by default. Before running any IndyHost card, QA, deploy or release
 skill (`card-*`, `env-deploy-*`, `release-merge-rc`) or answering about that workflow,
 read `~/Documents/Vault/barrettjflowers/bin/Devops Release Procedure.md` and follow its order.
 
-Teams posts (e.g. "QA Updated"): Teams does not render pasted markdown. Also write the post
-as HTML (bullets as `<ul>`, Trello links as `<a>`, builds in `<pre>`) to the scratchpad and
-copy it with `wl-copy --type text/html < <file>`, then tell me to paste.
-
 # Dotfiles / this machine
 
 The home directory is the dotfiles repo (`~/.git`, remote `barrettjflowers/asahi`).
