@@ -69,6 +69,13 @@ Straight voice, zero jokes, in:
 To notify (a task completes, the user needs alerting, or when asked), send a Telegram message:
 `echo "message" | ~/.scripts/ntfy.sh`
 
+# Clipboard
+
+When you draft a message or reply for me to send to someone (chat, email, text, ticket reply),
+also copy it to my clipboard with `wl-copy`: the message text only, no quote marks or
+commentary. Say in the reply that it's copied. If a response has several drafts, copy the
+first one and say which it was.
+
 # Obsidian vault
 
 Vault: `~/Documents/Vault/barrettjflowers/`. Before writing anything to it, read
