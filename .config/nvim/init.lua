@@ -14,13 +14,16 @@ vim.g.mapleader = " "
 vim.o.winborder = "rounded"
 vim.o.statusline = " %f %m %= %l:%c "
 vim.o.clipboard = ""
-vim.opt.mouse = ""
+vim.opt.mouse = "a"
 
 -- STYLE OVERRIDES
 vim.api.nvim_set_hl(0, "String", { ctermfg = 15 })
 vim.api.nvim_set_hl(0, "StatusLine", { ctermfg = 15, ctermbg = "NONE", bold = true })
 vim.api.nvim_set_hl(0, "StatusLineNC", { ctermfg = 8, ctermbg = "NONE" })
 vim.api.nvim_set_hl(0, "PmenuSel", { cterm = { reverse = true } })
+-- The selected row in mini.pick and oil. The default has only a truecolor
+-- background, so with termguicolors off it was invisible.
+vim.api.nvim_set_hl(0, "CursorLine", { cterm = { reverse = true } })
 -- Diffs: the default DiffAdd/DiffText put color0 on color10/14, which are
 -- both dark in this palette, so the text vanished. Reverse puts the terminal
 -- background (light) on a dark ANSI color instead.
@@ -45,6 +48,7 @@ vim.pack.add({
 	{ src = "https://github.com/supermaven-inc/supermaven-nvim"},
 	{ src = "https://github.com/stevearc/conform.nvim" },
 	{ src = "https://github.com/coder/claudecode.nvim" },
+	{ src = "https://github.com/obsidian-nvim/obsidian.nvim", version = vim.version.range("*") },
 })
 
 -- LSP INIT
@@ -76,7 +80,10 @@ require("conform").setup({
 require "mini.pick".setup()
 require "mason".setup()
 -- Oil's own Ctrl-h (split) and Ctrl-l (refresh) would shadow pane switching.
-require "oil".setup({ keymaps = { ["<C-h>"] = false, ["<C-l>"] = false } })
+require "oil".setup({
+  keymaps = { ["<C-h>"] = false, ["<C-l>"] = false },
+  win_options = { cursorline = true },
+})
 
 -- KEYMAPS
 vim.keymap.set('n', '<leader>o', ':update<CR> :source<CR>')
@@ -107,7 +114,7 @@ end)
 
 -- CLAUDE CODE
 -- Claude's proposed edits open here as diffs. Edit the right side, then
--- :w (or <leader>aa) to accept, <leader>ad (or :q) to reject.
+-- :w to accept, :q to reject.
 -- Run claude in a split with <leader>ac, or from another terminal and type /ide.
 require("claudecode").setup({
   -- nvim-settings.json makes this Claude ask before every edit (and before
@@ -131,9 +138,41 @@ vim.keymap.set("n", "<leader>ac", function()
   end
   require("claudecode.terminal").simple_toggle(opts)
 end)
-vim.keymap.set("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<CR>")
-vim.keymap.set("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<CR>")
-vim.keymap.set("v", "<leader>as", "<cmd>ClaudeCodeSend<CR>")
+
+-- OBSIDIAN
+-- Folders, names and templates match the vault's own .obsidian settings.
+-- In a note, Enter follows the link or toggles the checkbox under the cursor.
+require("obsidian").setup({
+  legacy_commands = false,
+  workspaces = {
+    { name = "barrettjflowers", path = "~/Documents/Vault/barrettjflowers" },
+  },
+  notes_subdir = "bin",
+  new_notes_location = "notes_subdir",
+  -- Name the file after the title as typed; the default is a random ID.
+  note_id_func = function(title)
+    if title and title ~= "" then return title end
+    return os.date("%Y-%m-%d %H%M%S")
+  end,
+  -- The default adds YAML frontmatter to every note on save.
+  frontmatter = { enabled = false },
+  templates = { folder = "templates", time_format = "hh:mma" },
+  daily_notes = {
+    folder = "daily-notes",
+    date_format = "dddd, MMMM D YYYY",
+    template = "{{date}}.md",
+    default_tags = {},
+    workdays_only = false,
+  },
+  -- create_new = false: Enter on a plain line does not turn it into a checkbox.
+  checkbox = { order = { " ", "x" }, create_new = false },
+  -- The "(create)" suggestion sorts above existing notes, and Enter takes the
+  -- top item, so typing [[ would link to a new note by accident.
+  completion = { create_new = false },
+  picker = { name = "mini.pick" },
+  -- Its colors need termguicolors, which is off here.
+  ui = { enable = false },
+})
 
 -- SUPERMAVEN
 require("supermaven-nvim").setup({
