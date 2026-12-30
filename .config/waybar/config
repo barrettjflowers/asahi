@@ -22,7 +22,7 @@
         "margin-bottom": -3,
         "margin-left": 3,
         "margin-right": 640,
-        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "battery", "hyprland/workspaces", "hyprland/window", "custom/disk" /* ▓ NOTCH ▓ */],
+        "modules-right": ["custom/power", "custom/backlight", "pulseaudio", "pulseaudio#mic", "battery", "hyprland/workspaces", "hyprland/window", "custom/weather" /* ▓ NOTCH ▓ */],
 
         "hyprland/window": {
             "format": "{class}",
@@ -50,6 +50,16 @@
             "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
             "tooltip-format": "{desc}",
             "on-click": "~/.config/waybar/scripts/audio-toggle.sh"
+        },
+        "pulseaudio#mic": {
+            "format": "{format_source}",
+            "format-source": "󰍬 {volume}%",
+            "format-source-muted": "󰍭 {volume}%",
+            "tooltip-format": "{source_desc}",
+            "on-click": "~/.config/hypr/scripts/volume.sh toggle mic",
+            // without these, scrolling here would change the speaker volume
+            "on-scroll-up": "~/.config/hypr/scripts/volume.sh up mic",
+            "on-scroll-down": "~/.config/hypr/scripts/volume.sh down mic"
         },
         "battery": {
             "interval":30,
@@ -86,11 +96,12 @@
             "on-click": "swaync-client -t -sw",
             "escape": true
         },
-        "custom/disk": {
-            "exec": "~/.config/waybar/scripts/disk.sh",
-            "return-type": "json",
-            "format": "󰣳 {}",
-            "interval": 60
+        "custom/weather": {
+            "exec": "~/.config/waybar/scripts/weather.sh",
+            "restart-interval": 5,
+            "format": "\uef2a {}", // thermometer
+            "tooltip": true,
+            "on-click": ""
         },
         "bluetooth": {
             "format-on": "󰂯",
@@ -146,7 +157,7 @@
         // one shared background; a group's children have no bar spacing between them
         "group/metrics": {
             "orientation": "horizontal",
-            "modules": ["cpu", "custom/memory", "custom/weather"]
+            "modules": ["cpu", "custom/memory", "custom/disk"]
         },
 
         "clock": {
@@ -182,6 +193,12 @@
             "format": " {}GB",
             "interval": 5,
             "on-click": ""
+        },
+        "custom/disk": {
+            "exec": "~/.config/waybar/scripts/disk.sh",
+            "return-type": "json",
+            "format": "󰣳 {}",
+            "interval": 60
         },
         "custom/weather": {
             "exec": "~/.config/waybar/scripts/weather.sh",

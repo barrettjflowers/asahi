@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
 
-SINK="@DEFAULT_AUDIO_SINK@"
+# Usage: volume.sh up|down|toggle [mic]   (no second argument = speakers)
+
 STEP=5
+if [ "$2" = mic ]; then
+    TARGET="@DEFAULT_AUDIO_SOURCE@"
+    LABEL="Mic"
+    LIMIT=(-l 1.5) # same as the 150% boost set in hyprland.lua and transcribe.sh
+else
+    TARGET="@DEFAULT_AUDIO_SINK@"
+    LABEL="Volume"
+    LIMIT=()
+fi
 
 get_volume() {
-    wpctl get-volume "$SINK" | sed -E 's/.* ([0-9.]+).*/\1/'
+    wpctl get-volume "$TARGET" | sed -E 's/.* ([0-9.]+).*/\1/'
 }
 
 get_percent() {
@@ -21,18 +31,18 @@ osd_notify() {
 
 case "$1" in
     up)
-        wpctl set-volume "$SINK" "${STEP}%+"
+        wpctl set-volume "${LIMIT[@]}" "$TARGET" "${STEP}%+"
         ;;
     down)
-        wpctl set-volume "$SINK" "${STEP}%-"
+        wpctl set-volume "$TARGET" "${STEP}%-"
         ;;
     toggle|mute)
-        wpctl set-mute "$SINK" toggle
+        wpctl set-mute "$TARGET" toggle
         ;;
 esac
 
-if wpctl get-volume "$SINK" | grep -q MUTED; then
-    osd_notify "Volume" "Muted"
+if wpctl get-volume "$TARGET" | grep -q MUTED; then
+    osd_notify "$LABEL" "Muted"
 else
-    osd_notify "Volume" "$(get_percent)%"
+    osd_notify "$LABEL" "$(get_percent)%"
 fi

@@ -136,6 +136,8 @@ hl.bind("ALT + grave",            hl.dsp.window.move({ workspace = "special:scra
 -- media keys
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh down"))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh up"))
+hl.bind("SHIFT + XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh down mic"))
+hl.bind("SHIFT + XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh up mic"))
 --hl.bind("XF86AudioMute",       hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh toggle"))
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("~/.config/hypr/scripts/transcribe.sh")) -- whisper
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness.sh down"))
