@@ -388,8 +388,18 @@ tokens() {
     local color=$1 name
     [[ $color == transparent ]] || color="var(--d-$color)"
     shift
-    for name; do echo "    --color$name: $color !important;"; done
+    for name; do echo "    --${TOKEN_PREFIX-color}$name: $color !important;"; done
 }
+# The --d-* colors that `tokens` points at
+PALETTE_VARS="    --d-bg: #$BACKGROUND;
+    --d-text: #$TEXT;
+    --d-accent: #$ACCENT;
+    --d-inactive: #$INACTIVE;
+    --d-urgent: #$URGENT;
+    --d-surface: #$SURFACE;
+    --d-surface2: #$SURFACE2;
+    --d-dim: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.7);
+    --d-scrim: rgba($BG_R, $BG_G, $BG_B, 0.8);"
 HUES=({Anchor,Beige,Berry,Blue,Brass,Brown,Cornflower,Cranberry,DarkGreen,DarkOrange,DarkRed,Forest,Gold,Grape,Green,Lavender,LightGreen,LightTeal,Lilac,Magenta,Marigold,Mink,Navy,Peach,Pink,Platinum,Plum,Pumpkin,Purple,Red,RoyalBlue,Seafoam,Steel,Teal,Yellow})
 teams_tokens() {
     echo "    /* backgrounds */"
@@ -492,15 +502,7 @@ cat > ~/.config/css/teams.css << CSSEOF
 @-moz-document domain("teams.cloud.microsoft"), domain("teams.microsoft.com"), domain("teams.live.com") {
 
 :root {
-    --d-bg: #$BACKGROUND;
-    --d-text: #$TEXT;
-    --d-accent: #$ACCENT;
-    --d-inactive: #$INACTIVE;
-    --d-urgent: #$URGENT;
-    --d-surface: #$SURFACE;
-    --d-surface2: #$SURFACE2;
-    --d-dim: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.7);
-    --d-scrim: rgba($BG_R, $BG_G, $BG_B, 0.8);
+$PALETTE_VARS
     color-scheme: ${CLAUDE_BASE%-ansi};
     accent-color: var(--d-accent);
 }
@@ -581,6 +583,234 @@ html, body {
 }
 CSSEOF
 
+# Equibop (Discord, flatpak): a theme for Settings > Themes, same idea as Teams. Equibop
+# reloads it when the file changes. Nitro, quest and media overlay colors stay as they are,
+# and so do profiles with their own colors and the role colors of names.
+discord_tokens() {
+    local TOKEN_PREFIX=""
+
+    echo "    /* backgrounds */"
+    tokens bg background-base-{low,lower,lowest} background-surface-high app-frame-background \
+        chat-background{,-default} channel-background-default panel-bg home-background \
+        modal{,-footer}-background mobile-expression-picker-background-default \
+        mobile-searchbar-gradient-background guild-profile-banner-background-default \
+        background-code user-profile-note-background-focus polls-normal-image-background
+    tokens inactive background-surface-higher background-secondary-alt background-accent bg-surface-raised \
+        card-background-default card-secondary-bg embed-background{,-alternate} input-background-default \
+        input-background-error-default channeltextarea-background background-code-{addition,deletion} \
+        background-feedback-{critical,info,positive} notice-background-{critical,info,positive,warning} \
+        toast-{critical,success}-background background-voice-muted spoiler-revealed-background
+    tokens surface background-surface-highest card-{primary,secondary}-pressed-bg \
+        user-profile-{activity-toolbar,overlay,toolbar}-background background-feedback-warning \
+        chip-{blurple-dark,gray-dark,gray-medium,green-dark,red-dark}-background \
+        status-{positive,warning}-background
+    tokens scrim background-scrim{,-lightbox} context-menu-backdrop-background overlay-backdrop-lightbox \
+        mobile-background-scrim-opaque
+
+    echo "    /* hover and selection: TEXT laid over whatever is below, so they also show on cards */"
+    tokens over1 background-mod-muted interactive-background-default redesign-button-tertiary-background \
+        background-feedback-mod-{critical,info,positive,warning} message-background-hover \
+        message-mentioned-background-hover message-highlight-background-hover
+    tokens over2 background-mod-subtle interactive-background-hover user-profile-{,overlay-}background-hover \
+        reaction-background-default interactive-accent-background-default \
+        message-{mentioned,highlight}-background-default message-automod-background-default \
+        control-{,critical-}secondary-background-default togglebutton-background-selected \
+        togglebutton-critical-background-selected
+    tokens over3 background-mod-normal interactive-background-{active,selected} keyword-highlight-background \
+        reaction-background-{hover,active} message-automod-background-hover \
+        control-{,critical-}secondary-background-hover control-icon-only-background-hover \
+        togglebutton-{,critical-}background-selected-hover badge-{common,secondary}-background \
+        progressbar-track-background datepicker-range-background-default polls-voted-fill
+    tokens over4 background-mod-strong control-{,critical-}secondary-background-active \
+        control-icon-only-background-active reaction-background-reacted-{default,hover} mention-background \
+        redesign-button-tertiary-pressed-background togglebutton-background-selected-active \
+        datepicker-range-background-hover polls-victor-fill
+
+    echo "    /* filled buttons, switches, badges */"
+    tokens surface2 background-brand badge-{inverted,primary,success,warning}-background \
+        control-{primary,connected}-background-default interactive-accent-background-selected \
+        slider-track-background spoiler-hidden-background
+    tokens surface control-{primary,connected}-background-{hover,active} \
+        interactive-accent-background-{hover,active}
+    tokens dim spoiler-hidden-background-hover
+    tokens urgent control-critical-primary-background-{default,hover,active} button-danger-background-disabled \
+        badge-{notification,critical}-background background-feedback-notification
+    tokens accent {checkbox,radio,switch}-background-{active,selected-default,selected-hover} \
+        slider-indicator-background progressbar-indicator-background control-expressive-background-{default,hover,active}
+    tokens transparent {checkbox,radio,switch}-background-{default,hover} radio-foreground-{default,hover}
+    tokens bg checkbox-icon-active radio-thumb-background-active radio-foreground-active \
+        switch-thumb-background-selected-default switch-thumb-icon-default \
+        control-expressive-{icon,text}-{default,hover,active}
+    tokens text switch-thumb-background-default
+    tokens accent switch-thumb-icon-active
+
+    echo "    /* text and icons */"
+    tokens text text-{default,strong} icon-{default,strong} \
+        control-{primary,secondary,connected,critical-primary,critical-secondary}-{icon,text}-{default,hover,active} \
+        control-icon-only-icon-{hover,active} interactive-{icon,text}-{hover,active} \
+        reaction-text-{hover,active,reacted-default} input-text-{default,error-default} mention-foreground \
+        mobile-text-heading-primary button-outline-primary-text redesign-button-tertiary-{text,pressed-text} \
+        togglebutton-icon-{default,hover,active,selected,selected-hover} \
+        togglebutton-icon-only-icon-{default,hover,active,selected,selected-hover} \
+        togglebutton-critical-icon-{default,hover,active,selected,selected-hover} \
+        badge-{common,critical,inverted,notification,primary,secondary,success,warning}-text \
+        chip-{blurple-dark,gray-dark,gray-medium,green-dark,red-dark}-text \
+        notice-text-{critical,info,positive,warning} status-{positive,warning}-text status-danger \
+        {text,icon}-feedback-{critical,info,positive,warning} {text,icon}-voice-disconnected icon-voice-muted \
+        text-status-dnd steam-review-text-{mixed,negative,positive}
+    tokens dim text-{muted,subtle} icon-{muted,subtle} interactive-{icon,text}-default interactive-muted \
+        control-icon-only-icon-default channel-icon channels-default channel-text-area-placeholder \
+        chat-text-muted input-{icon,placeholder-text}-default reaction-text-default \
+        mobile-guildbar-icon-default textbox-markdown-syntax {text,icon}-status-{idle,offline} status-warning
+    tokens accent text-{brand,link} icon-{brand,link} control-brand-foreground{,-new} logo-primary \
+        {text,icon}-status-online {text,icon}-voice-{connected,speaking} status-{online,positive,speaking} \
+        tabs-indicator-{default,overlay} navigator-header-tint
+    tokens bg text-invert icon-invert
+    tokens urgent icon-status-dnd icon-feedback-notification
+
+    echo "    /* code blocks */"
+    tokens text text-code{,-addition,-attribute,-builtin,-decorator,-deletion,-error,-escape,-link,-namespace} \
+        text-code-{number,property,regexp,section,string,tag,title,type,variable}
+    tokens accent text-code-keyword
+    tokens dim text-code-{bullet,comment,operator}
+
+    echo "    /* borders */"
+    tokens surface border-{muted,subtle} app-frame-border card-border-default chat-border \
+        user-profile-{,toolbar-}border reaction-border-{default,hover} input-border-readonly
+    tokens surface2 border-normal control-{,critical-}secondary-border-{default,hover,active} \
+        input-border-{default,hover} spine-default thread-channel-spine border-voice-muted \
+        badge-{common,secondary}-border inlinenotice-border-{info,positive,warning} toast-success-border
+    tokens dim border-strong {checkbox,radio,switch}-border-{default,hover} \
+        border-feedback-{info,positive,warning} reaction-border-active
+    tokens accent border-focus input-border-active reaction-border-reacted-default \
+        togglebutton-border-{active,selected} {checkbox,radio}-border-active \
+        {checkbox,radio,switch}-border-selected-{default,hover} button-outline-brand-border-active
+    tokens urgent border-feedback-critical input-border-error-default inlinenotice-border-critical \
+        toast-critical-border togglebutton-critical-border-active
+    tokens transparent control-{primary,connected,critical-primary}-border-{default,hover,active} \
+        control-icon-only-border-{hover,active} badge-{critical,inverted,notification,primary,success,warning}-border
+
+    echo "    /* scrollbars */"
+    tokens surface2 scrollbar-{auto,thin}-thumb scrollbar-auto-scrollbar-color-thumb
+    tokens transparent scrollbar-{auto,thin}-track scrollbar-auto-scrollbar-color-track
+
+    echo "    /* older styles read the brand color itself: light steps are text, dark ones are fills */"
+    tokens accent brand-{100,130,160,200,230,260,300,330,345,360,400,430,460}
+    tokens mid brand-{500,530,560,600,630,660}
+    tokens surface brand-{700,730,760,800,830,860,900}
+
+    echo "    /* no shadows: surfaces are separated by borders instead */"
+    printf '    --%s: 0 0 transparent !important;\n' shadow-{button-overlay,high,ledge,low,low-active,low-hover,medium} \
+        shadow-top-{high,ledge,low} elevation-{high,low,medium} legacy-elevation-{high,low}
+    printf '    --%s: drop-shadow(0 0 transparent) !important;\n' \
+        shadow-{button-overlay,high,ledge,low,low-active,low-hover,medium,top-high,top-ledge,top-low}-filter
+    printf '    --%s: 0 0 0 1px var(--d-surface2) !important;\n' shadow-border elevation-stroke
+    echo "    --link-decoration: underline !important;"
+}
+
+EQUIBOP_THEMES=~/.var/app/org.equicord.equibop/config/equibop/themes
+mkdir -p "$EQUIBOP_THEMES"
+cat > "$EQUIBOP_THEMES/desktop-palette.theme.css" << CSSEOF
+/**
+ * @name Desktop palette
+ * @author barrettjflowers
+ * @version 1.0.0
+ * @description Discord in the colors.sh palette. Generated by colors.sh.
+ */
+
+:root {
+$PALETTE_VARS
+    --d-over1: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.05);
+    --d-over2: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.09);
+    --d-over3: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.16);
+    --d-over4: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.25);
+    --d-mid: color-mix(in srgb, var(--d-accent), var(--d-bg));
+    accent-color: var(--d-accent);
+}
+
+/* Discord sets its tokens again on every element with a theme class */
+:root,
+:is(.theme-dark, .theme-darker, .theme-midnight, .theme-light, .visual-refresh):not(.custom-user-profile-theme) {
+    color-scheme: ${CLAUDE_BASE%-ansi};
+$(discord_tokens)
+}
+
+html, body {
+    background: var(--d-bg) !important;
+}
+
+/* no !important, so that selecting a hidden spoiler does not show its text */
+::selection {
+    background: var(--d-accent);
+    color: var(--d-bg);
+}
+CSSEOF
+
+# Obsidian: a CSS snippet over the Retroma theme, switched on under Settings > Appearance >
+# CSS snippets. Obsidian reloads it when the file changes. !important because the Style
+# Settings plugin and Retroma both set some of these with higher specificity.
+obsidian_tokens() {
+    local TOKEN_PREFIX=""
+
+    echo "    /* Obsidian's own gray scale and accent, which its other colors come from */"
+    tokens bg color-base-{00,05,10}
+    tokens inactive color-base-{20,25}
+    tokens surface color-base-{30,35}
+    tokens surface2 color-base-40
+    tokens faint color-base-50
+    tokens dim color-base-{60,70}
+    tokens text color-base-100
+    tokens accent color-accent{,-1,-2} interactive-accent interactive-accent-hover
+
+    echo "    /* backgrounds */"
+    tokens bg background-{paper,primary,secondary} titlebar-background{,-focused} canvas-background
+    tokens inactive background-{primary,secondary}-alt background-tertiary button-normal \
+        code-background metadata-background bases-cards-background menu-background \
+        table-header-background
+    tokens surface button-hover background-modifier-hover background-modifier-active-hover
+    tokens surface2 button-active text-selection text-highlight-bg interactive-active \
+        background-modifier-border{,-hover} outline-color table-border-color hr-color
+    tokens accent background-modifier-border-focus blockquote-border-color checkbox-color{,-hover}
+    tokens dim checkbox-border-color{,-hover}
+    tokens urgent background-modifier-error{,-hover}
+
+    echo "    /* text */"
+    tokens text text-{normal,error,warning,success} bold-color italic-color code-normal button-text
+    tokens dim text-muted code-comment code-punctuation code-operator link-unresolved-color
+    tokens faint text-faint
+    tokens accent text-accent{,-hover} link-color{,-hover} link-external-color{,-hover} \
+        tag-color h{1..6}-color
+    tokens bg text-on-accent{,-inverted} checkbox-marker-color
+
+    echo "    /* named hues: syntax highlighting, folders, callouts */"
+    tokens accent color-{red,orange,yellow,green,blue,indigo,violet,vermillion,amber,lime,teal,purple,magenta,rose,cyan,pink} \
+        folder-color-{1..15}
+    echo "    --retroma-folder-border: 1px solid var(--d-surface2) !important;"
+
+    echo "    /* button bevels: Retroma derives these by lightness, which gives pure white in light mode */"
+    echo "    --box-shadow: inset -2px -2px var(--d-bg), inset 2px 2px var(--d-surface2) !important;"
+    echo "    --box-shadow-active: inset 2px 2px var(--d-bg), inset -2px -2px var(--d-surface2) !important;"
+    echo "    --box-shadow-sm: inset -1px -1px var(--d-bg), inset 1px 1px var(--d-surface2) !important;"
+    echo "    --box-shadow-active-sm: inset 1px 1px var(--d-bg), inset -1px -1px var(--d-surface2) !important;"
+
+    printf "    --color-%s-rgb: $ACCENT_RGB !important;\n" red orange yellow green cyan blue purple pink
+}
+
+ACCENT_RGB="$((16#${ACCENT:0:2})), $((16#${ACCENT:2:2})), $((16#${ACCENT:4:2}))"
+OBSIDIAN_DIR=~/Documents/Vault/barrettjflowers/.obsidian
+if [[ -d $OBSIDIAN_DIR ]]; then
+    mkdir -p "$OBSIDIAN_DIR/snippets"
+    cat > "$OBSIDIAN_DIR/snippets/desktop-palette.css" << CSSEOF
+/* Obsidian in the colors.sh palette. Generated by colors.sh, do not edit. */
+
+body:is(.theme-dark, .theme-light) {
+$PALETTE_VARS
+    --d-faint: rgba($TEXT_R, $TEXT_G, $TEXT_B, 0.5);
+$(obsidian_tokens)
+}
+CSSEOF
+fi
+
 # Wallpaper (hyprpaper.conf): QUOTE in TEXT on BACKGROUND, at the panel's native size
 # Named quote-<BACKGROUND>-<6 random characters of QUOTE>.png. The shuffle is seeded
 # with QUOTE, so the same quote and color always reuse the same file.
@@ -599,4 +829,4 @@ pkill -f 'colors\.sh --vivaldi$'
 setsid -f bash "$DIR/colors.sh" --vivaldi > /dev/null 2>&1
 vivaldi_running && echo "Vivaldi is open: its theme updates when you close it and start it again"
 
-echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, css/teams.css (paste into Stylus), ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block, hyprpaper.conf, wallpapers/quote/${WALLPAPER##*/}"
+echo "Wrote colors.css, colors.rasi, Hyprland colors, tmux-colors.conf, swaync/style.css, swaync/config.json, css/newtab.html, css/teams.css (paste into Stylus), Equibop desktop-palette.theme.css, Obsidian desktop-palette.css, ~/.claude/themes/ansi-bright.json, kitty.conf Claude 256-color block, hyprpaper.conf, wallpapers/quote/${WALLPAPER##*/}"
