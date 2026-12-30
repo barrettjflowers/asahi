@@ -97,6 +97,7 @@ tooltip label {
 /* workspaces + window title share one background: no gap, inner corners square */
 #workspaces {
     border-radius: 11px 0px 0px 11px;
+    padding-right: 3px; /* + 5px button padding = 8px, one character, before the "›" */
 }
 #window {
     margin-left: 0px;
@@ -105,6 +106,7 @@ tooltip label {
 }
 window#waybar.empty #workspaces {
     border-radius: 11px;
+    padding-right: 10px;
 }
 /* no focused window: label is empty (see "rewrite"), so zero padding/margin makes it vanish */
 window#waybar.empty #window {
