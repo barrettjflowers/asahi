@@ -160,9 +160,20 @@ hl.window_rule({
 
 -- always open windows on correct workspaces
 hl.window_rule({ name = "ws-vivaldi-snapshot", match = { class = "^vivaldi-snapshot.*" }, workspace = "1" })
-hl.window_rule({ name = "ws-vivaldi-ompi",     match = { class = "^vivaldi-ompi.*" },     workspace = "2" })
+hl.window_rule({ name = "ws-vivaldi-ompi",     match = { class = "^vivaldi-ompi.*" },     workspace = "2", sync_fullscreen = false, no_shortcuts_inhibit = true })
 hl.window_rule({ name = "ws-kitty",            match = { class = "kitty" },               workspace = "3" })
 hl.window_rule({ name = "ws-obsidian",         match = { class = "obsidian" },            workspace = "4" })
+
+-- Teams (Vivaldi web app): no window buttons. Vivaldi only hides them in its own fullscreen,
+-- so press F11 when the window opens; sync_fullscreen = false above keeps the window tiled.
+hl.on("window.open", function (w)
+    if not (w and w.class:match("^vivaldi%-ompi")) or w.floating then return end
+    local target = "address:" .. w.address
+    hl.timer(function ()
+        hl.dispatch(hl.dsp.focus({ window = target }))
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = "F11", window = target }))
+    end, { timeout = 1500, type = "oneshot" })
+end)
 
 -- scratchpad centred with wide padding (screen is 1280x832 logical)
 hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = { top = 110, right = 200, bottom = 110, left = 200 } })
