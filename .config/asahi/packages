@@ -356,8 +356,6 @@ elfutils-libelf-0.197-1.fc44.aarch64
 elfutils-libs-0.197-1.fc44.aarch64
 emacs-filesystem-30.2-2.fc44.aarch64
 enchant2-2.8.21-1.fc44.aarch64
-erofs-fuse-1.9.4-1.fc44.aarch64
-erofs-utils-1.9.4-1.fc44.aarch64
 espeak-ng-1.52.0-3.fc44.aarch64
 ethtool-7.2-1.fc44.aarch64
 exempi-2.6.4-9.fc44.aarch64
@@ -381,15 +379,14 @@ fedora-logos-42.0.1-3.fc44.noarch
 fedora-repos-44-2.noarch
 fedora-third-party-0.10-16.fc44.noarch
 fedora-workstation-repositories-38-9.fc44.aarch64
-fex-emu-2604-1.fc44.aarch64
 fex-emu-filesystem-2604-1.fc44.noarch
 fex-emu-rootfs-fedora-44^20260410.n.0-1.fc44.noarch
-fex-emu-thunks-2604-1.fc44.aarch64
 ffmpeg-8.1.4-1.fc44.aarch64
 ffmpeg-libs-8.1.4-1.fc44.aarch64
 ffmpegthumbs-26.08.3-1.fc44.aarch64
 fftw-libs-double-3.3.10-17.fc44.aarch64
 fftw-libs-single-3.3.10-17.fc44.aarch64
+ffuf-2.1.0-7.fc44.aarch64
 file-5.48-2.fc44.aarch64
 file-libs-5.48-2.fc44.aarch64
 filesystem-3.18-52.fc44.aarch64
@@ -459,6 +456,7 @@ gettext-0.26-5.fc44.aarch64
 gettext-envsubst-0.26-5.fc44.aarch64
 gettext-libs-0.26-5.fc44.aarch64
 gettext-runtime-0.26-5.fc44.aarch64
+gh-2.97.0-2.fc44.aarch64
 ghostscript-10.06.0-5.fc44.aarch64
 ghostscript-tools-fontutils-10.06.0-5.fc44.noarch
 ghostscript-tools-printing-10.06.0-5.fc44.noarch
@@ -1339,7 +1337,6 @@ lockdev-1.0.4-0.54.20111007git.fc44.aarch64
 logrotate-3.22.0-5.fc44.aarch64
 lpcnetfreedv-0.5-10.fc44.aarch64
 lrzsz-0.12.20-76.fc44.aarch64
-lsb_release-3.3-8.fc44.noarch
 lsof-4.98.0-9.fc44.aarch64
 lsp-plugins-lv2-1.2.29-1.fc44.aarch64
 lttng-ust-2.14.0-5.fc44.aarch64
@@ -1742,7 +1739,6 @@ pulseaudio-libs-17.0-9.fc44.aarch64
 pulseaudio-libs-devel-17.0-9.fc44.aarch64
 pulseaudio-libs-glib2-17.0-9.fc44.aarch64
 python-pip-wheel-26.0.1-3.fc44.noarch
-python-pyqt6-rpm-macros-6.11.0-9.fc44.noarch
 python-unversioned-command-3.14.10-2.fc44.noarch
 python3-3.14.10-2.fc44.aarch64
 python3-abrt-2.17.9-1.fc44.aarch64
@@ -1814,8 +1810,6 @@ python3-pyatspi-2.58.2-1.fc44.noarch
 python3-pyaudio-0.2.13-11.fc44.aarch64
 python3-pycparser-2.22-8.fc44.noarch
 python3-pycryptodomex-3.23.0-5.fc44.aarch64
-python3-pyqt6-base-6.11.0-9.fc44.aarch64
-python3-pyqt6-sip-13.11.1-1.fc44.aarch64
 python3-pyquery-2.0.1-7.fc44.noarch
 python3-pyside6-6.11.3-1.fc44.aarch64
 python3-pysocks-1.7.1-32.fc44.noarch
@@ -2034,7 +2028,6 @@ sssd-krb5-common-2.13.2-1.fc44.aarch64
 sssd-nfs-idmap-2.13.2-1.fc44.aarch64
 sssd-proxy-2.13.2-1.fc44.aarch64
 startup-notification-0.12-33.fc44.aarch64
-steam-0-14.fc44.noarch
 stix-fonts-2.13b171-10.fc44.noarch
 subversion-1.15.0-2.fc44.aarch64
 subversion-libs-1.15.0-2.fc44.aarch64
@@ -2234,7 +2227,6 @@ xrandr-1.5.3-4.fc44.aarch64
 xrdb-1.2.2-7.fc44.aarch64
 xsel-1.2.1-10.fc44.aarch64
 xvidcore-1.3.7-19.fc44.aarch64
-xwininfo-1.1.6-4.fc44.aarch64
 xxd-9.2.1302-3.fc44.aarch64
 xxhash-libs-0.8.4-2.fc44.aarch64
 xz-5.8.2-2.fc44.aarch64
