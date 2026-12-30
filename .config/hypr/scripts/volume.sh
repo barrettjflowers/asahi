@@ -6,7 +6,7 @@ STEP=5
 if [ "$2" = mic ]; then
     TARGET="@DEFAULT_AUDIO_SOURCE@"
     LABEL="Mic"
-    LIMIT=(-l 1.5) # same as the 150% boost set in hyprland.lua and transcribe.sh
+    LIMIT=(-l 1.5) # allow a boost up to 150%
 else
     TARGET="@DEFAULT_AUDIO_SINK@"
     LABEL="Volume"
