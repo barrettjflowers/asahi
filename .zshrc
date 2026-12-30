@@ -57,10 +57,11 @@ alias wlc='wl-copy'
 alias open='xdg-open'
 alias ascii='/home/barrettjflowers/Dev/ascii-view/ascii-view'
 alias edtr='/home/barrettjflowers/Dev/edtr/edtr'
+alias jwl='/home/barrettjflowers/Dev/jwl-tui/jwl'
 
 # notes
-alias ob='cd /home/barrettjflowers/Documents/Vault/barrettjflowers'
-alias daily='/home/barrettjflowers/Documents/Vault/barrettjflowers/daily-note.sh'
+alias ob='cd /home/barrettjflowers/Documents/Vault/barrettjflowers && nvim HOMEPAGE.md'
+alias daily='/home/barrettjflowers/Documents/Vault/barrettjflowers/scripts/daily-note.sh'
 
 # dotfile scripts
 alias ntfy="~/.scripts/ntfy.sh"
