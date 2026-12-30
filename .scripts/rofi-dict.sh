@@ -106,4 +106,9 @@ if [ -z "$result" ]; then
     exit 1
 fi
 
-echo "$result" | rofi -dmenu -p "Definition: $word"
+# Enter opens the definition in less, Escape just closes it
+echo "$result" | rofi -dmenu -p "Definition: $word" > /dev/null || exit 0
+
+# Its own class, because hyprland.lua sends class "kitty" to workspace 3
+kitty --class dictionary --title "Dictionary: $word" \
+    sh -c 'printf "%s\n" "$1" | less --wordwrap' sh "$result"
